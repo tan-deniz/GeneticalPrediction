@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Açık rıza metni | GeneticalPredic
 export default function ConsentPage() {
   return (
     <Card title="Açık rıza metni">
-      <div className="space-y-4 text-slate-300">
+      <div className="space-y-4 text-white/75">
         <p className="text-amber-300">
           Taslaktır ({EXPLICIT_CONSENT_VERSION}); yayından önce bir hukukçu tarafından tamamlanmalıdır.
         </p>

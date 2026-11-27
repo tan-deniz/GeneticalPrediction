@@ -20,16 +20,16 @@ export default async function PredictionsPage() {
         Yeni tahmin
       </Link>
       {predictions.length === 0 ? (
-        <p className="text-slate-300">Henüz tahmininiz yok.</p>
+        <p className="text-white/75">Henüz tahmininiz yok.</p>
       ) : (
-        <ul className="divide-y divide-slate-800">
+        <ul className="divide-y divide-white/10">
           {predictions.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-3">
               <div>
                 <Link href={`/predictions/${p.id}`} className={linkClass}>
                   {formatDate(p.createdAt)}
                 </Link>
-                <p className="text-xs text-slate-400">{STATUS[p.status]}</p>
+                <p className="text-xs text-white/60">{STATUS[p.status]}</p>
               </div>
               <DeletePredictionButton id={p.id} />
             </li>

@@ -16,7 +16,7 @@ export default async function DetailsPage() {
     <>
       <Card title={onboarding ? "Hesabınızı tamamlayın" : "Kişisel bilgiler"}>
         {onboarding && (
-          <p className="mb-6 text-slate-300">
+          <p className="mb-6 text-white/75">
             Devam etmeden önce birkaç bilgiye ihtiyacımız var. Bunları daha sonra hesap sayfanızdan
             değiştirebilirsiniz.
           </p>

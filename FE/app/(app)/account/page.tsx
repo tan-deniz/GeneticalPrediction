@@ -12,14 +12,14 @@ export default async function AccountPage() {
   return (
     <>
       <Card title={details ? `Merhaba, ${details.fullName}` : "Hesabım"}>
-        <p className="mb-4 break-all text-slate-300">{user.email}</p>
+        <p className="mb-4 break-all text-white/75">{user.email}</p>
         {user.explicitConsent ? (
           <nav className="flex flex-wrap gap-3">
             <Link href="/predictions/new" className={buttonClass}>Yeni tahmin</Link>
             <Link href="/predictions" className={secondaryButtonClass}>Geçmiş tahminler</Link>
           </nav>
         ) : (
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-white/75">
             Tahmin yapabilmek için{" "}
             <Link href="/settings" className={linkClass}>ayarlardan</Link> açık rıza vermeniz gerekir.
           </p>
@@ -28,13 +28,13 @@ export default async function AccountPage() {
       {details && (
         <Card title="Kişisel bilgiler">
           <dl className="mb-4 grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-            <dt className="text-slate-400">Doğum tarihi</dt>
+            <dt className="text-white/60">Doğum tarihi</dt>
             <dd>{formatBirthDate(details.birthDate)}</dd>
-            <dt className="text-slate-400">Biyolojik cinsiyet</dt>
+            <dt className="text-white/60">Biyolojik cinsiyet</dt>
             <dd>{SEXES[details.sex]}</dd>
-            <dt className="text-slate-400">İkamet</dt>
+            <dt className="text-white/60">İkamet</dt>
             <dd>{details.city}, {details.country}</dd>
-            <dt className="text-slate-400">Telefon</dt>
+            <dt className="text-white/60">Telefon</dt>
             <dd>{formatPhone(details.phone)}</dd>
           </dl>
           <Link href="/account/details" className={linkClass}>Bilgilerimi düzenle</Link>

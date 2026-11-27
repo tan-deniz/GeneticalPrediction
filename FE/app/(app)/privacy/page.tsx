@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Aydınlatma metni | GeneticalPredict
 export default function PrivacyPage() {
   return (
     <Card title="KVKK aydınlatma metni">
-      <div className="space-y-4 text-slate-300">
+      <div className="space-y-4 text-white/75">
         <p className="text-amber-300">
           Taslaktır ({PRIVACY_NOTICE_VERSION}); yayından önce bir hukukçu tarafından tamamlanmalıdır.
         </p>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="tr" className={poppins.variable}>
-      <body className="bg-slate-950 font-sans text-white">{children}</body>
+      <body className="bg-ink font-sans text-white">{children}</body>
     </html>
   );
 }

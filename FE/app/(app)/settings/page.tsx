@@ -15,10 +15,10 @@ export default async function SettingsPage() {
   const user = await requireUser();
   return (
     <>
-      <h1 className="text-2xl font-semibold">Ayarlar</h1>
+      <h1 className="text-2xl font-bold">Ayarlar</h1>
 
       <Card title="Hesap">
-        <p className="mb-4 break-all text-slate-300">{user.email}</p>
+        <p className="mb-4 break-all text-white/75">{user.email}</p>
         <ul className="mb-5 space-y-1">
           <li>
             <Link href="/account/details" className={linkClass}>Kişisel bilgilerimi düzenle</Link>

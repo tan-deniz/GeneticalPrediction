@@ -1,30 +1,49 @@
 import type { ComponentProps, ReactNode } from "react";
 
-export const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-cyan-500 px-5 font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60";
-export const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-600 px-5 font-semibold hover:bg-slate-800 disabled:opacity-60";
-export const linkClass = "text-cyan-300 underline underline-offset-4 hover:text-cyan-200";
+// İç sayfaların ortak parçaları. Görünüm kapak/giriş ekranlarıyla aynı dildedir:
+// koyu zemin, limon vurgu, lavanta form bandı, hap düğmeler (renkler globals.css @theme'de).
+
+const buttonBase =
+  "inline-flex min-h-12 items-center justify-center rounded-full px-8 font-semibold outline-offset-4 focus-visible:outline-2 disabled:opacity-60";
+
+export const buttonClass = `${buttonBase} bg-lime text-ink hover:brightness-110 focus-visible:outline-white`;
+export const secondaryButtonClass = `${buttonBase} border border-white/25 bg-ink-raised text-white hover:bg-white/15 focus-visible:outline-lime`;
+export const dangerButtonClass = `${buttonBase} bg-red-600 text-white hover:bg-red-500 focus-visible:outline-white`;
+export const linkClass = "text-lime underline underline-offset-4 hover:brightness-110";
+
+// Lavanta bandın içindeki beyaz alanlar (açık renk şeması: tarih seçici simgesi koyu kalsın).
+export const selectClass =
+  "block min-h-12 w-full rounded-2xl border-2 border-transparent bg-white px-4 text-ink [color-scheme:light] focus:border-ink focus:outline-none";
 
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-      <h2 className="mb-4 text-xl font-semibold">{title}</h2>
+    <section className="overflow-hidden rounded-3xl border border-white/10 bg-ink-raised p-6">
+      <h2 className="mb-4 text-lg font-semibold text-lime">{title}</h2>
       {children}
     </section>
   );
 }
 
-export function Field({ label, hint, ...input }: ComponentProps<"input"> & { label: string; hint?: string }) {
+// Kartın kenarlarına taşan lavanta form bandı. Yalnızca <Card> içinde kullanılır.
+export function Band({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`-mx-6 space-y-4 bg-lavender px-6 py-6 ${className}`}>{children}</div>;
+}
+
+export function Field({
+  label,
+  hint,
+  id,
+  ...input
+}: ComponentProps<"input"> & { label: string; hint?: string }) {
+  const fieldId = id ?? input.name;
   return (
-    <label className="block">
-      <span className="text-sm text-slate-300">{label}</span>
-      <input
-        {...input}
-        className="mt-1 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3"
-      />
-      {hint && <span className="mt-1 block text-xs text-slate-400">{hint}</span>}
-    </label>
+    <div>
+      <label htmlFor={fieldId} className="mb-1.5 block text-sm font-medium text-ink">
+        {label}
+      </label>
+      <input id={fieldId} {...input} className={`${selectClass} placeholder:text-slate-500`} />
+      {hint && <p className="mt-1.5 text-xs text-ink/75">{hint}</p>}
+    </div>
   );
 }
 

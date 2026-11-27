@@ -14,8 +14,10 @@ import {
   type Person,
   type Relative,
 } from "@/lib/traits";
+import { selectClass } from "./ui";
 
-const selectClass = "mt-1 block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3";
+// Bu bileşenler lavanta <Band> içinde kullanılır: koyu metin, beyaz alanlar.
+const checkboxClass = "size-5 shrink-0 accent-lavender-deep [color-scheme:light]";
 
 function Select<K extends string>({
   label,
@@ -30,7 +32,7 @@ function Select<K extends string>({
 }) {
   return (
     <label className="block">
-      <span className="text-sm text-slate-300">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
       <select
         value={value ?? ""}
         onChange={(event) => onChange((event.target.value || undefined) as K | undefined)}
@@ -70,17 +72,17 @@ function toggle<T>(list: T[], item: T): T[] {
 export function AncestryFields({ value, onChange }: { value: Ancestry[]; onChange: (value: Ancestry[]) => void }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-sm text-slate-300">
+      <legend className="mb-3 text-sm font-medium text-ink">
         Ailenizin geldiği bölgeler (kendi beyanınız; birden fazla seçebilirsiniz)
       </legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {(Object.entries(ANCESTRIES) as [Ancestry, string][]).map(([key, text]) => (
-          <label key={key} className="flex min-h-11 items-center gap-3 rounded-lg border border-slate-800 px-3">
+          <label key={key} className="flex min-h-12 items-center gap-3 rounded-2xl bg-white px-4 text-ink">
             <input
               type="checkbox"
               checked={value.includes(key)}
               onChange={() => onChange(toggle(value, key))}
-              className="size-4"
+              className={checkboxClass}
             />
             {text}
           </label>
@@ -103,14 +105,15 @@ export function FamilyHistoryFields({
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-300">
+      <p className="text-sm text-ink/85">
         Ailenizde tanı konmuş hastalıkları ve kimde olduğunu işaretleyin. Bilmiyorsanız boş bırakın.
       </p>
       {(Object.entries(CONDITIONS) as [Condition, string][]).map(([condition, text]) => {
         const selected = value.find((item) => item.condition === condition)?.relatives ?? [];
         return (
-          <fieldset key={condition} className="rounded-lg border border-slate-800 p-3">
-            <legend className="px-1 font-medium">{text}</legend>
+          // fieldset/legend yerine group: legend kartın üst kenarına taşıyordu.
+          <div key={condition} role="group" aria-labelledby={`family-${condition}`} className="rounded-2xl bg-white px-4 py-3 text-ink">
+            <p id={`family-${condition}`} className="font-semibold">{text}</p>
             <div className="flex flex-wrap gap-x-5 gap-y-1">
               {(Object.entries(RELATIVES) as [Relative, string][]).map(([relative, label]) => (
                 <label key={relative} className="flex min-h-11 items-center gap-2 text-sm">
@@ -118,13 +121,13 @@ export function FamilyHistoryFields({
                     type="checkbox"
                     checked={selected.includes(relative)}
                     onChange={() => setRelatives(condition, toggle(selected, relative))}
-                    className="size-4"
+                    className={checkboxClass}
                   />
                   {label}
                 </label>
               ))}
             </div>
-          </fieldset>
+          </div>
         );
       })}
     </div>

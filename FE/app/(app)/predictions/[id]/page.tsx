@@ -29,13 +29,13 @@ function BloodType({ result }: { result: BloodTypeResult }) {
               <span>{bloodTypeLabel(value)}</span>
               <span className="tabular-nums">{percent(probability)}</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-800" aria-hidden>
-              <div className="h-2 rounded-full bg-cyan-500" style={{ width: `${probability * 100}%` }} />
+            <div className="h-2 rounded-full bg-white/10" aria-hidden>
+              <div className="h-2 rounded-full bg-lime" style={{ width: `${probability * 100}%` }} />
             </div>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-slate-400">{BASIS[result.basis]}</p>
+      <p className="mt-4 text-sm text-white/60">{BASIS[result.basis]}</p>
       {result.notes.map((note) => (
         <p key={note} className="mt-2 text-sm text-amber-300">
           {note}
@@ -57,8 +57,8 @@ export default async function PredictionPage({ params }: { params: Promise<{ id:
     <>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Tahmin sonucu</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="text-2xl font-bold">Tahmin sonucu</h1>
+          <p className="text-sm text-white/60">
             {formatDate(prediction.createdAt)} · model {prediction.modelVersion}
           </p>
         </div>
@@ -67,12 +67,12 @@ export default async function PredictionPage({ params }: { params: Promise<{ id:
       <MedicalDisclaimer />
       {prediction.status === "FAILED" && (
         <Card title="Tahmin oluşturulamadı">
-          <p className="text-slate-300">Bir hata oluştu. Lütfen yeni bir tahmin deneyin.</p>
+          <p className="text-white/75">Bir hata oluştu. Lütfen yeni bir tahmin deneyin.</p>
         </Card>
       )}
       {bloodType && <BloodType result={bloodType} />}
       <Card title="Diğer özellikler ve yatkınlıklar">
-        <p className="text-slate-300">
+        <p className="text-white/75">
           Göz rengi, saç rengi ve hastalık yatkınlıkları için tahmin modeli hazırlanıyor. Girdiğiniz
           bilgiler saklandı.
         </p>

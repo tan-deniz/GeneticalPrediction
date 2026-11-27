@@ -27,7 +27,8 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
 - Kapak/giriş/kayıt tasarımı mobil öncelikli: koyu zemin, limon vurgu, lavanta form bandı, hap düğmeler (`components/auth-ui.tsx`,
   renkler `globals.css` `@theme`'de: ink, lime, lavender). Masaüstünde aynı yapı ortalanmış kart + yan sarmal çizimi olarak gösterilir.
   Logo ve çizimler `components/brand.tsx`'te (özgün; referans tasarımdaki FitBody logosu/fotoğrafı kullanılmadı).
-  Uygulamanın geri kalanı (hesap, tahmin sayfaları...) henüz eski slate/cyan temasında.
+  İç sayfalar da aynı dilde: `components/ui.tsx` (`Card`, `Band` = kartın kenarına taşan lavanta form bandı, `Field`, düğme sınıfları).
+  Form alanları her zaman `Band` içinde (koyu etiket, beyaz alan); hata mesajı bandın dışına konur. Yeni sayfada slate/cyan renk kullanma.
 - Yazı tipi Poppins (`next/font/google`, latin-ext Türkçe için şart). DnaArt gradyan kimlikleri `useId` ile benzersiz tutulur.
 - Henüz yok: şifre sıfırlama (e-posta servisi gerekir), Google/Facebook ile giriş (OAuth kurulumu gerekir).
 - Üst çubuk (`components/app-header.tsx`): solda yan menü (`sidebar-nav.tsx`, menü öğeleri `NAV_ITEMS`'te), sağda ayarlar ikonu.

@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 export type NavItem = { href: string; label: string };
 
 const iconButton =
-  "inline-flex size-11 items-center justify-center rounded-lg text-slate-200 hover:bg-slate-800";
+  "inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10";
 
 export function SidebarNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
@@ -74,10 +74,10 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Menü"
-          className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-slate-800 bg-slate-900 p-4"
+          className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-white/10 bg-ink-raised p-4"
         >
           <div className="mb-4 flex items-center justify-between">
-            <span className="font-semibold text-cyan-300">Menü</span>
+            <span className="font-semibold text-lime">Menü</span>
             <button type="button" onClick={() => setOpenFor(null)} aria-label="Menüyü kapat" className={iconButton}>
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -97,7 +97,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
                   <Link
                     href={href}
                     aria-current={current ? "page" : undefined}
-                    className={`flex min-h-11 items-center rounded-lg px-3 ${current ? "bg-cyan-500 font-semibold text-slate-950" : "hover:bg-slate-800"}`}
+                    className={`flex min-h-12 items-center rounded-2xl px-4 ${current ? "bg-lime font-semibold text-ink" : "hover:bg-white/10"}`}
                   >
                     {label}
                   </Link>

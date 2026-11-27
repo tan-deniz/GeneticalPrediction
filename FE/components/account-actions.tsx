@@ -3,7 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { send } from "@/lib/api";
-import { ErrorMessage, Field, secondaryButtonClass } from "./ui";
+import { Band, ErrorMessage, Field, dangerButtonClass, secondaryButtonClass } from "./ui";
 
 function useAction() {
   const router = useRouter();
@@ -66,7 +66,7 @@ export function ResetDataButton() {
   const { error, pending, run } = useAction();
   return (
     <div className="space-y-3">
-      <p className="text-slate-300">
+      <p className="text-white/75">
         Profiliniz ve tüm tahminleriniz silinir. Hesabınız ve kişisel bilgileriniz korunur.
       </p>
       <button
@@ -96,14 +96,13 @@ export function DeleteAccountForm() {
   }
 
   return (
-    <form method="post" onSubmit={submit} className="space-y-4">
-      <p className="text-slate-300">Hesabınız ve tüm kayıtlarınız kalıcı olarak silinir.</p>
-      <Field label="Şifreniz" name="password" type="password" autoComplete="current-password" required />
+    <form method="post" onSubmit={submit} className="space-y-5">
+      <p className="text-white/75">Hesabınız ve tüm kayıtlarınız kalıcı olarak silinir.</p>
+      <Band>
+        <Field label="Şifreniz" name="password" type="password" autoComplete="current-password" required />
+      </Band>
       <ErrorMessage message={error} />
-      <button
-        disabled={pending}
-        className="inline-flex min-h-11 items-center rounded-lg bg-red-600 px-5 font-semibold hover:bg-red-500 disabled:opacity-60"
-      >
+      <button disabled={pending} className={dangerButtonClass}>
         Hesabımı sil
       </button>
     </form>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { send } from "@/lib/api";
 import type { Profile } from "@/lib/traits";
 import { AncestryFields, PersonFields } from "./trait-fields";
-import { ErrorMessage, buttonClass } from "./ui";
+import { Band, ErrorMessage, buttonClass } from "./ui";
 
 export function ProfileForm({ initial }: { initial: Profile }) {
   const router = useRouter();
@@ -30,15 +30,17 @@ export function ProfileForm({ initial }: { initial: Profile }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-6">
-      <PersonFields value={profile.self} onChange={(self) => update({ ...profile, self })} />
-      <AncestryFields value={profile.ancestry} onChange={(ancestry) => update({ ...profile, ancestry })} />
+    <form onSubmit={submit} className="space-y-5">
+      <Band className="space-y-6">
+        <PersonFields value={profile.self} onChange={(self) => update({ ...profile, self })} />
+        <AncestryFields value={profile.ancestry} onChange={(ancestry) => update({ ...profile, ancestry })} />
+      </Band>
       <ErrorMessage message={error} />
       <div className="flex items-center gap-4">
         <button disabled={pending} className={buttonClass}>
           {pending ? "Kaydediliyor..." : "Kaydet"}
         </button>
-        <p role="status" className="text-sm text-emerald-300">
+        <p role="status" className="text-sm text-lime">
           {saved && "Kaydedildi."}
         </p>
       </div>

@@ -12,7 +12,7 @@ export default async function ProfilePage() {
   const data = await apiGetData<{ profile: Profile | null }>("/profile");
   return (
     <Card title="Profil">
-      <p className="mb-6 text-sm text-slate-300">
+      <p className="mb-6 text-sm text-white/75">
         Bu bilgiler şifreli saklanır ve yeni tahmin formunu önceden doldurur.
       </p>
       <ProfileForm initial={data?.profile ?? { self: {}, ancestry: [] }} />

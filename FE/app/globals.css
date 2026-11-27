@@ -21,7 +21,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: #020817;
+  background: var(--color-ink);
   color: #f8fafc;
 }
 

@@ -15,7 +15,7 @@ import {
   type PredictionInput,
 } from "@/lib/traits";
 import { AncestryFields, FamilyHistoryFields, PersonFields } from "./trait-fields";
-import { ErrorMessage, buttonClass, secondaryButtonClass } from "./ui";
+import { Band, ErrorMessage, buttonClass, secondaryButtonClass } from "./ui";
 
 const STEPS = ["Siz", "Anne", "Baba", "Aile geçmişi", "Köken ve özet"] as const;
 
@@ -57,57 +57,62 @@ export function PredictionWizard({ initial }: { initial: PredictionInput }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ol className="flex flex-wrap gap-2 text-xs" aria-label="Adımlar">
         {STEPS.map((name, i) => (
           <li
             key={name}
             aria-current={i === step ? "step" : undefined}
-            className={`rounded-full px-3 py-1 ${i === step ? "bg-cyan-500 text-slate-950" : i < step ? "bg-slate-700" : "bg-slate-800 text-slate-400"}`}
+            className={`rounded-full px-3 py-1.5 font-medium ${
+              i === step ? "bg-lime text-ink" : i < step ? "bg-white/25 text-white" : "bg-white/10 text-white/60"
+            }`}
           >
             {i + 1}. {name}
           </li>
         ))}
       </ol>
 
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
+      <h3 ref={heading} tabIndex={-1} className="text-xl font-bold outline-none">
         {STEPS[step]}
-      </h2>
+      </h3>
 
-      {step === 0 && <PersonFields value={input.self} onChange={(self) => setInput({ ...input, self })} />}
-      {step === 1 && <PersonFields value={input.mother} onChange={(mother) => setInput({ ...input, mother })} />}
-      {step === 2 && <PersonFields value={input.father} onChange={(father) => setInput({ ...input, father })} />}
-      {step === 3 && (
-        <FamilyHistoryFields
-          value={input.familyHistory}
-          onChange={(familyHistory) => setInput({ ...input, familyHistory })}
-        />
-      )}
-      {step === 4 && (
-        <div className="space-y-6">
+      <Band>
+        {step === 0 && <PersonFields value={input.self} onChange={(self) => setInput({ ...input, self })} />}
+        {step === 1 && <PersonFields value={input.mother} onChange={(mother) => setInput({ ...input, mother })} />}
+        {step === 2 && <PersonFields value={input.father} onChange={(father) => setInput({ ...input, father })} />}
+        {step === 3 && (
+          <FamilyHistoryFields
+            value={input.familyHistory}
+            onChange={(familyHistory) => setInput({ ...input, familyHistory })}
+          />
+        )}
+        {step === 4 && (
           <AncestryFields value={input.ancestry} onChange={(ancestry) => setInput({ ...input, ancestry })} />
-          <dl className="space-y-2 rounded-lg border border-slate-800 p-4 text-sm">
-            {(
+        )}
+      </Band>
+
+      {last && (
+        <dl className="space-y-3 rounded-2xl border border-white/10 p-4 text-sm">
+          {(
+            [
+              ["Siz", describePerson(input.self)],
+              ["Anne", describePerson(input.mother)],
+              ["Baba", describePerson(input.father)],
               [
-                ["Siz", describePerson(input.self)],
-                ["Anne", describePerson(input.mother)],
-                ["Baba", describePerson(input.father)],
-                [
-                  "Aile geçmişi",
-                  input.familyHistory
-                    .map((h) => `${CONDITIONS[h.condition]} (${h.relatives.map((r) => RELATIVES[r]).join(", ")})`)
-                    .join("; ") || "Bilgi girilmedi",
-                ],
-                ["Köken", input.ancestry.map((a) => ANCESTRIES[a]).join(", ") || "Bilgi girilmedi"],
-              ] as const
-            ).map(([term, text]) => (
-              <div key={term} className="sm:flex sm:gap-3">
-                <dt className="shrink-0 text-slate-400 sm:w-28">{term}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+                "Aile geçmişi",
+                input.familyHistory
+                  .map((h) => `${CONDITIONS[h.condition]} (${h.relatives.map((r) => RELATIVES[r]).join(", ")})`)
+                  .join("; ") || "Bilgi girilmedi",
+              ],
+              ["Köken", input.ancestry.map((a) => ANCESTRIES[a]).join(", ") || "Bilgi girilmedi"],
+            ] as const
+          ).map(([term, text]) => (
+            <div key={term} className="sm:flex sm:gap-3">
+              <dt className="shrink-0 text-white/60 sm:w-28">{term}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       <ErrorMessage message={error} />

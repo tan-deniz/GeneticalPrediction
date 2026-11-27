@@ -4,7 +4,7 @@ import { Card, buttonClass } from "./ui";
 export function ConsentRequired() {
   return (
     <Card title="Açık rıza gerekiyor">
-      <p className="mb-4 text-slate-300">
+      <p className="mb-4 text-white/75">
         Genetik ve sağlık bilgilerinizin işlenebilmesi için açık rıza vermeniz gerekiyor. Rızanızı ayarlar
         sayfanızdan verebilir ve dilediğiniz zaman geri çekebilirsiniz.
       </p>
@@ -17,7 +17,7 @@ export function ConsentRequired() {
 
 export function MedicalDisclaimer() {
   return (
-    <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-200">
+    <p role="note" className="rounded-2xl border border-amber-500/40 bg-amber-950/40 p-4 text-sm text-amber-200">
       Bu sonuçlar istatistiksel tahminlerdir, <strong>tıbbi teşhis değildir</strong>. Sağlığınızla ilgili
       kararlar için bir hekime veya genetik danışmana başvurun.
     </p>
