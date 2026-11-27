@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AppHeader, AppHeaderFallback } from "@/components/app-header";
+import { Poppins } from "next/font/google";
 import "./globals.css";
+
+// latin-ext: Türkçe karakterler (ğ, ş, ı, İ) için gerekli.
+const poppins = Poppins({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-poppins",
+});
 
 export const metadata: Metadata = {
   title: "GeneticalPrediction",
@@ -10,13 +18,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr">
-      <body className="bg-slate-950 text-white">
-        <Suspense fallback={<AppHeaderFallback />}>
-          <AppHeader />
-        </Suspense>
-        <main className="mx-auto max-w-2xl space-y-6 px-4 py-10">{children}</main>
-      </body>
+    <html lang="tr" className={poppins.variable}>
+      <body className="bg-slate-950 font-sans text-white">{children}</body>
     </html>
   );
 }

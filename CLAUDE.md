@@ -17,11 +17,19 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
   Komutlar: `npm run dev`, `npm test`, `npm run db:migrate` (yeni migration + generate), `npm run db:generate`.
   Prisma'nın npm `latest` etiketi 8.0 RC'yi gösteriyordu; bilerek kararlı 7.10.1'e sabitlendi.
 - `FE/`: Next.js App Router + TypeScript + Tailwind v4 (ayar CSS'te, config dosyası yok), ESLint flat config.
-  Sayfalar: `/`, `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/settings` (çıkış, rıza, veri sıfırlama, hesap silme), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
+  Sayfalar: `/` (kapak; giriş yapmışsa `/account`'a yönlendirir), `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/settings` (çıkış, rıza, veri sıfırlama, hesap silme), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
   `/predictions/[id]` (sonuç), `/privacy`, `/consent` (metinler taslak). Seçenek anahtarları ve etiketler `lib/traits.ts`'de. Komutlar: `npm run dev|build|lint|typecheck`.
   `FE/AGENTS.md`'ye uy: Next.js sürümü yeni, kod yazmadan önce `node_modules/next/dist/docs/` içindeki rehberi oku.
 
 ## Mimari kararlar
+- Sayfalar iki route grubunda: `app/(public)` (kapak, giriş, kayıt: tam ekran, üst çubuksuz) ve `app/(app)` (üst çubuk + içerik
+  sütunu; diğer tüm sayfalar ve yasal metinler). Yeni giriş sonrası sayfa `(app)` altına eklenir.
+- Kapak/giriş/kayıt tasarımı mobil öncelikli: koyu zemin, limon vurgu, lavanta form bandı, hap düğmeler (`components/auth-ui.tsx`,
+  renkler `globals.css` `@theme`'de: ink, lime, lavender). Masaüstünde aynı yapı ortalanmış kart + yan sarmal çizimi olarak gösterilir.
+  Logo ve çizimler `components/brand.tsx`'te (özgün; referans tasarımdaki FitBody logosu/fotoğrafı kullanılmadı).
+  Uygulamanın geri kalanı (hesap, tahmin sayfaları...) henüz eski slate/cyan temasında.
+- Yazı tipi Poppins (`next/font/google`, latin-ext Türkçe için şart). DnaArt gradyan kimlikleri `useId` ile benzersiz tutulur.
+- Henüz yok: şifre sıfırlama (e-posta servisi gerekir), Google/Facebook ile giriş (OAuth kurulumu gerekir).
 - Üst çubuk (`components/app-header.tsx`): solda yan menü (`sidebar-nav.tsx`, menü öğeleri `NAV_ITEMS`'te), sağda ayarlar ikonu.
   Giriş yapmamış / bilgilerini tamamlamamış kullanıcıda menü gösterilmez. Başlığa `backdrop-blur` ekleme:
   içindeki `fixed` menüyü başlığın boyutuna hapseder. Yeni sayfa eklerken menüye `NAV_ITEMS`'ten ekle.

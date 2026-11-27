@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
-import { Card } from "@/components/ui";
+import { AuthScreen } from "@/components/auth-ui";
 import { getUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Kayıt ol | GeneticalPrediction" };
+export const metadata: Metadata = { title: "Hesap oluştur | GeneticalPrediction" };
 
-export default async function Page() {
+export default async function RegisterPage() {
   if (await getUser()) redirect("/account");
   return (
-    <Card title="Kayıt ol">
+    <AuthScreen title="Hesap oluştur">
       <AuthForm mode="register" />
-    </Card>
+    </AuthScreen>
   );
 }

@@ -3,7 +3,6 @@ import { getUser } from "@/lib/session";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Ana sayfa" },
   { href: "/account", label: "Hesabım" },
   { href: "/predictions/new", label: "Yeni tahmin" },
   { href: "/predictions", label: "Geçmiş tahminler" },

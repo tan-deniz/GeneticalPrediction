@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Marka renkleri (kapak ve giriş ekranları): koyu zemin, limon vurgu, lavanta form bandı. */
+@theme {
+  --color-ink: #1c1c1e;
+  --color-ink-raised: #2b2b2e;
+  --color-lime: #dcf34c;
+  --color-lavender: #b8a4ff;
+  --color-lavender-deep: #7c5cff;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -13,9 +23,14 @@ body {
   min-height: 100vh;
   background: #020817;
   color: #f8fafc;
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 * {
   box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
