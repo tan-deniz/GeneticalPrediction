@@ -5,16 +5,17 @@ const { encryptJson, decryptJson } = require("../crypto");
 const { requireAuth } = require("../session");
 const { requireExplicitConsent } = require("../consent");
 const { validate } = require("../validate");
+const { requireOnboarded } = require("../account");
 const { profileSchema, predictionInputSchema } = require("../prediction/schema");
 const { predict } = require("../prediction");
 
 const idSchema = z.uuid();
 const HISTORY_LIMIT = 100;
 
-// Profil ve tahminler özel nitelikli veridir: hepsi oturum + geçerli açık rıza ister.
+// Profil ve tahminler özel nitelikli veridir: oturum + tamamlanmış hesap + geçerli açık rıza ister.
 function createDataRouter() {
   const router = express.Router();
-  router.use(requireAuth, requireExplicitConsent);
+  router.use(requireAuth, requireOnboarded, requireExplicitConsent);
 
   router.get("/profile", async (req, res) => {
     const profile = await prisma.profile.findUnique({ where: { userId: req.user.id } });

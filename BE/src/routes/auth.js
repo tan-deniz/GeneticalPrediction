@@ -6,6 +6,8 @@ const prisma = require("../db");
 const { startSession, endSession, requireAuth } = require("../session");
 const { CONSENT_VERSIONS, hasExplicitConsent } = require("../consent");
 const { validate } = require("../validate");
+const { encryptJson, decryptJson } = require("../crypto");
+const { accountDetailsSchema, isOnboarded } = require("../account");
 
 const BCRYPT_COST = 12;
 // Kayıtlı olmayan e-postada da aynı süre harcansın diye (hesap varlığını sızdırmamak için).
@@ -95,7 +97,24 @@ function createAuthRouter() {
 
   router.get("/me", requireAuth, async (req, res) => {
     const { id, email, createdAt } = req.user;
-    res.json({ user: { id, email, createdAt, explicitConsent: await hasExplicitConsent(id) } });
+    const [explicitConsent, onboarded] = await Promise.all([hasExplicitConsent(id), isOnboarded(id)]);
+    res.json({ user: { id, email, createdAt, explicitConsent, onboarded } });
+  });
+
+  router.get("/details", requireAuth, async (req, res) => {
+    const details = await prisma.accountDetails.findUnique({ where: { userId: req.user.id } });
+    res.json({ details: details ? decryptJson(details.dataEncrypted) : null });
+  });
+
+  router.put("/details", requireAuth, validate(accountDetailsSchema), async (req, res) => {
+    const userId = req.user.id;
+    const dataEncrypted = encryptJson(req.valid);
+    await prisma.accountDetails.upsert({
+      where: { userId },
+      create: { userId, dataEncrypted },
+      update: { dataEncrypted },
+    });
+    res.json({ details: req.valid });
   });
 
   // Açık rızayı ver / geri çek. Geçmiş kayıtlar silinmez, revokedAt ile kapatılır.

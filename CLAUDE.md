@@ -13,17 +13,20 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
 - `BE/`: Express 5, CommonJS, Prisma 7 (`prisma.config.ts`, `@prisma/adapter-pg`).
   `src/app.js` uygulama, `src/routes/auth.js` auth uçları, `src/session.js` JWT cookie + `requireAuth`,
   `src/routes/data.js` profil + tahmin uçları, `src/prediction/` (`schema.js` girdi şeması, `index.js` predict arayüzü,
-  `rules.js` kural tabanlı hesaplayıcı), `src/consent.js` rıza sürümleri + `requireExplicitConsent`, `src/config.js` env, `src/db.js` Prisma istemcisi, `src/crypto.js` AES-256-GCM JSON şifreleme.
+  `rules.js` kural tabanlı hesaplayıcı), `src/account.js` kişisel bilgi şeması + `requireOnboarded`, `src/consent.js` rıza sürümleri + `requireExplicitConsent`, `src/config.js` env, `src/db.js` Prisma istemcisi, `src/crypto.js` AES-256-GCM JSON şifreleme.
   Komutlar: `npm run dev`, `npm test`, `npm run db:migrate` (yeni migration + generate), `npm run db:generate`.
   Prisma'nın npm `latest` etiketi 8.0 RC'yi gösteriyordu; bilerek kararlı 7.10.1'e sabitlendi.
 - `FE/`: Next.js App Router + TypeScript + Tailwind v4 (ayar CSS'te, config dosyası yok), ESLint flat config.
-  Sayfalar: `/`, `/login`, `/register`, `/account`, `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
+  Sayfalar: `/`, `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
   `/predictions/[id]` (sonuç), `/privacy`, `/consent` (metinler taslak). Seçenek anahtarları ve etiketler `lib/traits.ts`'de. Komutlar: `npm run dev|build|lint|typecheck`.
   `FE/AGENTS.md`'ye uy: Next.js sürümü yeni, kod yazmadan önce `node_modules/next/dist/docs/` içindeki rehberi oku.
 
 ## Mimari kararlar
 - Tarayıcı yalnızca FE ile konuşur; Next `/api/*` isteklerini BE'ye iletir (rewrite, `API_URL` build sırasında okunur).
 - Korumalı sayfalar `lib/session.ts` içindeki `requireUser()`'ı layout'ta değil **sayfanın kendisinde** çağırır.
+- Kayıttan sonra kullanıcı ad soyad, doğum tarihi (18+), biyolojik cinsiyet, ülke/il ve telefon (zorunlu) girmeden
+  ilerleyemez (FE: `requireUser()` → `/account/details`, BE: `requireOnboarded`).
+  **T.C. kimlik no bilerek alınmıyor** (KVKK ölçülülük; genetik veriyle birlikte tutmak riski artırır).
 - Açık rıza üyelik şartı değildir; genetik/sağlık verisi alan BE uçları `requireAuth` + `requireExplicitConsent` kullanmalı,
   FE sayfaları `requireConsentedUser()`. Rıza geri çekilince profil ve tüm tahminler silinir.
 - Seçenek anahtarları (göz rengi, köken, hastalıklar...) `BE/src/prediction/schema.js` ve `FE/lib/traits.ts`'de birlikte tutulur.
@@ -37,8 +40,8 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
 - Tahmin, tek bir arayüzün arkasında: `predict(input) → results`.
   Şimdilik BE içinde kural tabanlı/mock hesaplayıcı (ör. Mendel ile kan grubu / göz rengi olasılığı),
   sonra ayrı Python + FastAPI ML servisi. FE ve DB bu değişimden etkilenmemeli.
-- Tablolar (`BE/prisma/schema.prisma`): `User`, `Consent`, `Profile`, `Prediction`, `PredictionResult`.
-  Profil, tahmin girdisi ve sonuç içeriği (değer, olasılık, açıklama) DB'de **şifreli** (`Bytes`) tutulur; kullanıcı silinince hepsi cascade silinir.
+- Tablolar (`BE/prisma/schema.prisma`): `User`, `Consent`, `AccountDetails`, `Profile`, `Prediction`, `PredictionResult`.
+  Kişisel bilgiler, profil, tahmin girdisi ve sonuç içeriği (değer, olasılık, açıklama) DB'de **şifreli** (`Bytes`) tutulur; kullanıcı silinince hepsi cascade silinir.
   - Kökeni kullanıcı **kendisi beyan eder** (ör. Akdeniz, Karadeniz, Kafkasya, Orta Doğu, Kuzey Avrupa, Batı Afrika...).
 
 ## Fazlar

@@ -31,6 +31,7 @@ model User {
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
   consents     Consent[]
+  details      AccountDetails?
   profile      Profile?
   predictions  Prediction[]
 }
@@ -46,6 +47,14 @@ model Consent {
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+}
+
+// Ad soyad, doğum tarihi, biyolojik cinsiyet, ülke/il, telefon (JSON, şifreli). İlk girişte zorunlu.
+model AccountDetails {
+  userId        String   @id @db.Uuid
+  dataEncrypted Bytes
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Kullanıcının kendi özellikleri ve beyan ettiği köken (JSON, şifreli). Formu önceden doldurur.

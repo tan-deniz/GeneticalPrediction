@@ -8,6 +8,8 @@ export type User = {
   email: string;
   createdAt: string;
   explicitConsent: boolean;
+  // Kişisel bilgiler (ad, doğum tarihi, telefon...) girildi mi?
+  onboarded: boolean;
 };
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
@@ -33,18 +35,22 @@ export const getUser = cache(async (): Promise<User | null> => {
 });
 
 // Korumalı her sayfa bunu layout yerine sayfanın kendisinde çağırmalı.
-export async function requireUser(): Promise<User> {
-  return (await getUser()) ?? redirect("/login");
+// Kişisel bilgilerini girmemiş kullanıcı önce /account/details'e yönlendirilir.
+export async function requireUser({ allowIncomplete = false } = {}): Promise<User> {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  if (!user.onboarded && !allowIncomplete) redirect("/account/details");
+  return user;
 }
 
-// Genetik/sağlık verisi gösteren sayfalar için: oturum + açık rıza.
+// Genetik/sağlık verisi gösteren sayfalar için: oturum + tamamlanmış hesap + açık rıza.
 // Rıza yoksa null döner; sayfa <ConsentRequired /> göstermeli.
 export async function requireConsentedUser(): Promise<User | null> {
   const user = await requireUser();
   return user.explicitConsent ? user : null;
 }
 
-// requireConsentedUser'dan sonra kullanılır. 404 → null.
+// requireUser'dan sonra kullanılır. 404 → null.
 export async function apiGetData<T>(path: string): Promise<T | null> {
   const { status, data } = await apiGet(path);
   if (status === 404) return null;

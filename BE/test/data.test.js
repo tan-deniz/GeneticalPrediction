@@ -36,13 +36,48 @@ test("profil ve tahminler", { skip: !url && "TEST_DATABASE_URL tanımlı değil"
     };
   }
 
-  async function newUser(explicitConsent = true) {
+  const details = {
+    fullName: "Test Kişi",
+    birthDate: "1990-05-17",
+    sex: "female",
+    country: "Türkiye",
+    city: "Trabzon",
+    phone: "0532 123 45 67",
+  };
+
+  async function newUser(explicitConsent = true, withDetails = true) {
     emails.push(`d${emails.length}-${Date.now()}@example.com`);
     const res = await call("POST", "/auth/register", {
       body: { email: emails.at(-1), password: "dogru-sifre-123", privacyNotice: true, explicitConsent },
     });
-    return { cookie: res.cookie, id: res.body.user.id };
+    const cookie = res.cookie;
+    if (withDetails) {
+      assert.equal((await call("PUT", "/auth/details", { cookie, body: details })).status, 200);
+    }
+    return { cookie, id: res.body.user.id };
   }
+
+  await t.test("hesap bilgileri tamamlanmadan veri uçları kapalı", async () => {
+    const { cookie, id } = await newUser(true, false);
+    const me = async () => (await call("GET", "/auth/me", { cookie })).body.user.onboarded;
+    assert.equal(await me(), false);
+    assert.equal((await call("GET", "/predictions", { cookie })).status, 403);
+    assert.equal((await call("GET", "/auth/details", { cookie })).body.details, null);
+
+    const bad = await call("PUT", "/auth/details", { cookie, body: { ...details, phone: "" } });
+    assert.equal(bad.status, 400);
+    assert.equal(await me(), false);
+
+    assert.equal((await call("PUT", "/auth/details", { cookie, body: details })).status, 200);
+    assert.equal(await me(), true);
+    const saved = (await call("GET", "/auth/details", { cookie })).body.details;
+    assert.equal(saved.phone, "+905321234567");
+    assert.equal((await call("GET", "/predictions", { cookie })).status, 200);
+
+    const row = await prisma.accountDetails.findUnique({ where: { userId: id } });
+    assert.ok(!row.dataEncrypted.includes("Trabzon"));
+    assert.ok(!row.dataEncrypted.includes("905321234567"));
+  });
 
   const input = {
     self: { eyeColor: "green", abo: "A" },

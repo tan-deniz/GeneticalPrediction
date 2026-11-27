@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui";
-import { LEGAL_VERSION } from "@/lib/legal";
+import { EXPLICIT_CONSENT_VERSION } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Açık rıza metni | GeneticalPrediction" };
 
@@ -9,7 +9,7 @@ export default function ConsentPage() {
     <Card title="Açık rıza metni">
       <div className="space-y-4 text-slate-300">
         <p className="text-amber-300">
-          Taslaktır ({LEGAL_VERSION}); yayından önce bir hukukçu tarafından tamamlanmalıdır.
+          Taslaktır ({EXPLICIT_CONSENT_VERSION}); yayından önce bir hukukçu tarafından tamamlanmalıdır.
         </p>
         <p>
           Girdiğim genetik özellik, sağlık, aile geçmişi ve köken bilgilerinin yalnızca tahmin üretmek ve

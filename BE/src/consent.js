@@ -2,7 +2,7 @@ const prisma = require("./db");
 
 // FE'deki metinler değiştiğinde bu sürümler de artırılmalı (FE/lib/legal.ts ile aynı).
 const CONSENT_VERSIONS = {
-  PRIVACY_NOTICE: "taslak-1",
+  PRIVACY_NOTICE: "taslak-2",
   EXPLICIT_CONSENT: "taslak-1",
 };
 

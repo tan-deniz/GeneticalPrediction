@@ -30,7 +30,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setPending(false);
       return;
     }
-    router.replace("/account");
+    router.replace(registering ? "/account/details" : "/account");
     router.refresh();
   }
 
