@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Bağlantı adresi prisma.config.ts (CLI) ve src/db.js (çalışma zamanı) içinde verilir.
+datasource db {
+  provider = "postgresql"
+}
+
+enum ConsentType {
+  EXPLICIT_CONSENT // KVKK açık rıza (özel nitelikli veri)
+  PRIVACY_NOTICE // aydınlatma metni
+}
+
+enum PredictionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum ResultCategory {
+  TRAIT // özellik: göz rengi, kan grubu...
+  PREDISPOSITION // yatkınlık
+}
+
+model User {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  // Uygulama katmanında küçük harfe çevrilip kaydedilir.
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  consents     Consent[]
+  predictions  Prediction[]
+}
+
+// Kullanıcının hangi metnin hangi sürümünü ne zaman onayladığı / geri çektiği.
+model Consent {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  userId    String      @db.Uuid
+  type      ConsentType
+  version   String
+  grantedAt DateTime    @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime?   @db.Timestamptz(3)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model Prediction {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  userId         String             @db.Uuid
+  // Form girdisi (JSON; beyan edilen köken dahil), src/crypto.js ile şifreli.
+  inputEncrypted Bytes
+  status         PredictionStatus   @default(PENDING)
+  modelVersion   String
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  results        PredictionResult[]
+
+  @@index([userId, createdAt])
+}
+
+model PredictionResult {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  predictionId     String         @db.Uuid
+  category         ResultCategory
+  // Sabit anahtar (ör. "eye_color"); kullanıcının sonucu burada tutulmaz.
+  trait            String
+  // { value, probability, explanation } JSON, src/crypto.js ile şifreli.
+  payloadEncrypted Bytes
+  prediction       Prediction     @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+
+  @@index([predictionId])
+}
