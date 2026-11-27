@@ -17,11 +17,14 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
   Komutlar: `npm run dev`, `npm test`, `npm run db:migrate` (yeni migration + generate), `npm run db:generate`.
   Prisma'nın npm `latest` etiketi 8.0 RC'yi gösteriyordu; bilerek kararlı 7.10.1'e sabitlendi.
 - `FE/`: Next.js App Router + TypeScript + Tailwind v4 (ayar CSS'te, config dosyası yok), ESLint flat config.
-  Sayfalar: `/`, `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
+  Sayfalar: `/`, `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/settings` (çıkış, rıza, veri sıfırlama, hesap silme), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
   `/predictions/[id]` (sonuç), `/privacy`, `/consent` (metinler taslak). Seçenek anahtarları ve etiketler `lib/traits.ts`'de. Komutlar: `npm run dev|build|lint|typecheck`.
   `FE/AGENTS.md`'ye uy: Next.js sürümü yeni, kod yazmadan önce `node_modules/next/dist/docs/` içindeki rehberi oku.
 
 ## Mimari kararlar
+- Üst çubuk (`components/app-header.tsx`): solda yan menü (`sidebar-nav.tsx`, menü öğeleri `NAV_ITEMS`'te), sağda ayarlar ikonu.
+  Giriş yapmamış / bilgilerini tamamlamamış kullanıcıda menü gösterilmez. Başlığa `backdrop-blur` ekleme:
+  içindeki `fixed` menüyü başlığın boyutuna hapseder. Yeni sayfa eklerken menüye `NAV_ITEMS`'ten ekle.
 - Tarayıcı yalnızca FE ile konuşur; Next `/api/*` isteklerini BE'ye iletir (rewrite, `API_URL` build sırasında okunur).
 - Korumalı sayfalar `lib/session.ts` içindeki `requireUser()`'ı layout'ta değil **sayfanın kendisinde** çağırır.
 - Kayıttan sonra kullanıcı ad soyad, doğum tarihi (18+), biyolojik cinsiyet, ülke/il ve telefon (zorunlu) girmeden

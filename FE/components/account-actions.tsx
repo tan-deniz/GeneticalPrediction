@@ -62,6 +62,29 @@ export function ConsentToggle({ granted }: { granted: boolean }) {
   );
 }
 
+export function ResetDataButton() {
+  const { error, pending, run } = useAction();
+  return (
+    <div className="space-y-3">
+      <p className="text-slate-300">
+        Profiliniz ve tüm tahminleriniz silinir. Hesabınız ve kişisel bilgileriniz korunur.
+      </p>
+      <button
+        disabled={pending}
+        onClick={() => {
+          if (window.confirm("Profiliniz ve tüm tahminleriniz kalıcı olarak silinecek. Emin misiniz?")) {
+            run("DELETE", "/data");
+          }
+        }}
+        className={secondaryButtonClass}
+      >
+        Verilerimi sıfırla
+      </button>
+      <ErrorMessage message={error} />
+    </div>
+  );
+}
+
 export function DeleteAccountForm() {
   const { error, pending, run } = useAction();
 

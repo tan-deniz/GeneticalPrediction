@@ -106,6 +106,16 @@ function createDataRouter() {
     res.status(204).end();
   });
 
+  // Hesap ve kişisel bilgiler kalır; profil ve tüm tahminler silinir.
+  router.delete("/data", async (req, res) => {
+    const userId = req.user.id;
+    await prisma.$transaction([
+      prisma.prediction.deleteMany({ where: { userId } }),
+      prisma.profile.deleteMany({ where: { userId } }),
+    ]);
+    res.status(204).end();
+  });
+
   return router;
 }
 

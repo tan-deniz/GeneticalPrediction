@@ -140,6 +140,21 @@ test("profil ve tahminler", { skip: !url && "TEST_DATABASE_URL tanımlı değil"
     assert.equal((await call("GET", `/predictions/${id}`, { cookie: owner.cookie })).status, 200);
   });
 
+  await t.test("veri sıfırlama profil ve tahminleri siler, hesabı korur", async () => {
+    const { cookie, id } = await newUser();
+    const other = await newUser();
+    await call("PUT", "/profile", { cookie, body: { self: {}, ancestry: [] } });
+    await call("POST", "/predictions", { cookie, body: input });
+    await call("POST", "/predictions", { cookie: other.cookie, body: input });
+    assert.equal((await call("DELETE", "/data", { cookie })).status, 204);
+    assert.equal(await prisma.prediction.count({ where: { userId: id } }), 0);
+    assert.equal(await prisma.profile.count({ where: { userId: id } }), 0);
+    assert.equal(await prisma.accountDetails.count({ where: { userId: id } }), 1);
+    assert.equal((await call("GET", "/auth/me", { cookie })).body.user.explicitConsent, true);
+    assert.equal(await prisma.prediction.count({ where: { userId: other.id } }), 1);
+    assert.equal((await call("DELETE", "/data")).status, 401);
+  });
+
   await t.test("açık rıza geri çekilince profil ve tahminler silinir", async () => {
     const { cookie, id } = await newUser();
     await call("PUT", "/profile", { cookie, body: { self: {}, ancestry: [] } });

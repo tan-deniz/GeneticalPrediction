@@ -5,11 +5,11 @@ export function ConsentRequired() {
   return (
     <Card title="Açık rıza gerekiyor">
       <p className="mb-4 text-slate-300">
-        Genetik ve sağlık bilgilerinizin işlenebilmesi için açık rıza vermeniz gerekiyor. Rızanızı hesap
+        Genetik ve sağlık bilgilerinizin işlenebilmesi için açık rıza vermeniz gerekiyor. Rızanızı ayarlar
         sayfanızdan verebilir ve dilediğiniz zaman geri çekebilirsiniz.
       </p>
-      <Link href="/account" className={buttonClass}>
-        Hesap sayfasına git
+      <Link href="/settings" className={buttonClass}>
+        Ayarlara git
       </Link>
     </Card>
   );
