@@ -5,6 +5,7 @@ const helmet = require("helmet");
 const { corsOrigins } = require("./config");
 const prisma = require("./db");
 const { createAuthRouter } = require("./routes/auth");
+const { createDataRouter } = require("./routes/data");
 
 function createApp() {
   const app = express();
@@ -47,6 +48,15 @@ function createApp() {
       next();
     },
     createAuthRouter(),
+  );
+
+  app.use(
+    "/api",
+    (req, res, next) => {
+      res.set("Cache-Control", "no-store");
+      next();
+    },
+    createDataRouter(),
   );
 
   app.use((req, res) => {

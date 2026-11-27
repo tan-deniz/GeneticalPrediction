@@ -5,6 +5,7 @@ const { z } = require("zod");
 const prisma = require("../db");
 const { startSession, endSession, requireAuth } = require("../session");
 const { CONSENT_VERSIONS, hasExplicitConsent } = require("../consent");
+const { validate } = require("../validate");
 
 const BCRYPT_COST = 12;
 // Kayıtlı olmayan e-postada da aynı süre harcansın diye (hesap varlığını sızdırmamak için).
@@ -27,17 +28,6 @@ const registerSchema = z.object({
 const loginSchema = z.object({ email, password: z.string().min(1, "Şifre girin.").max(200) });
 const passwordSchema = z.object({ password: z.string().min(1, "Şifre girin.").max(200) });
 const consentSchema = z.object({ granted: z.boolean() });
-
-function validate(schema) {
-  return (req, res, next) => {
-    const result = schema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: result.error.issues[0].message });
-    }
-    req.valid = result.data;
-    next();
-  };
-}
 
 const TOO_MANY = { error: "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin." };
 
@@ -122,6 +112,10 @@ function createAuthRouter() {
         });
         if (granted) {
           await tx.consent.create({ data: { userId, type, version: CONSENT_VERSIONS[type] } });
+        } else {
+          // Rıza geri çekilince işlenen özel nitelikli veriler de silinir.
+          await tx.prediction.deleteMany({ where: { userId } });
+          await tx.profile.deleteMany({ where: { userId } });
         }
       });
     }

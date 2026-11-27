@@ -44,10 +44,15 @@ export function ConsentToggle({ granted }: { granted: boolean }) {
   const { error, pending, run } = useAction();
   return (
     <div className="space-y-3">
-      <p>{granted ? "Açık rıza verdiniz." : "Açık rıza vermediniz; tahmin yapılamaz."}</p>
+      <p>{granted ? "Açık rıza verdiniz." : "Açık rıza vermediniz; profil ve tahmin özellikleri kapalı."}</p>
       <button
         disabled={pending}
-        onClick={() => run("PUT", "/auth/consent", { granted: !granted })}
+        onClick={() => {
+          const message =
+            "Açık rızanızı geri çekerseniz profiliniz ve tüm tahminleriniz kalıcı olarak silinir. Emin misiniz?";
+          if (granted && !window.confirm(message)) return;
+          run("PUT", "/auth/consent", { granted: !granted });
+        }}
         className={secondaryButtonClass}
       >
         {granted ? "Açık rızamı geri çek" : "Açık rıza ver"}

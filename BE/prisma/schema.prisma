@@ -31,6 +31,7 @@ model User {
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
   consents     Consent[]
+  profile      Profile?
   predictions  Prediction[]
 }
 
@@ -45,6 +46,14 @@ model Consent {
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, type])
+}
+
+// Kullanıcının kendi özellikleri ve beyan ettiği köken (JSON, şifreli). Formu önceden doldurur.
+model Profile {
+  userId        String   @id @db.Uuid
+  dataEncrypted Bytes
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Prediction {
