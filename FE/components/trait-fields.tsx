@@ -3,16 +3,11 @@
 import {
   ABO_GROUPS,
   ANCESTRIES,
-  CONDITIONS,
   EYE_COLORS,
   HAIR_COLORS,
-  RELATIVES,
   RH_FACTORS,
   type Ancestry,
-  type Condition,
-  type FamilyHistoryItem,
   type Person,
-  type Relative,
 } from "@/lib/traits";
 import { selectClass } from "./ui";
 
@@ -89,47 +84,5 @@ export function AncestryFields({ value, onChange }: { value: Ancestry[]; onChang
         ))}
       </div>
     </fieldset>
-  );
-}
-
-export function FamilyHistoryFields({
-  value,
-  onChange,
-}: {
-  value: FamilyHistoryItem[];
-  onChange: (value: FamilyHistoryItem[]) => void;
-}) {
-  function setRelatives(condition: Condition, relatives: Relative[]) {
-    const rest = value.filter((item) => item.condition !== condition);
-    onChange(relatives.length ? [...rest, { condition, relatives }] : rest);
-  }
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-ink/85">
-        Ailenizde tanı konmuş hastalıkları ve kimde olduğunu işaretleyin. Bilmiyorsanız boş bırakın.
-      </p>
-      {(Object.entries(CONDITIONS) as [Condition, string][]).map(([condition, text]) => {
-        const selected = value.find((item) => item.condition === condition)?.relatives ?? [];
-        return (
-          // fieldset/legend yerine group: legend kartın üst kenarına taşıyordu.
-          <div key={condition} role="group" aria-labelledby={`family-${condition}`} className="rounded-2xl bg-white px-4 py-3 text-ink">
-            <p id={`family-${condition}`} className="font-semibold">{text}</p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1">
-              {(Object.entries(RELATIVES) as [Relative, string][]).map(([relative, label]) => (
-                <label key={relative} className="flex min-h-11 items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(relative)}
-                    onChange={() => setRelatives(condition, toggle(selected, relative))}
-                    className={checkboxClass}
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
   );
 }

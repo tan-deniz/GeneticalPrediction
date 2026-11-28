@@ -17,11 +17,21 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
   Komutlar: `npm run dev`, `npm test`, `npm run db:migrate` (yeni migration + generate), `npm run db:generate`.
   Prisma'nın npm `latest` etiketi 8.0 RC'yi gösteriyordu; bilerek kararlı 7.10.1'e sabitlendi.
 - `FE/`: Next.js App Router + TypeScript + Tailwind v4 (ayar CSS'te, config dosyası yok), ESLint flat config.
-  Sayfalar: `/` (kapak; giriş yapmışsa `/account`'a yönlendirir), `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/settings` (çıkış, rıza, veri sıfırlama, hesap silme), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
+  Sayfalar: `/` (kapak; giriş yapmışsa `/dashboard`'a yönlendirir), `/dashboard` (ana sayfa: selamlama, profil doluluğu, 3 test), `/tests/[type]` (daily | genetic | health), `/login`, `/register`, `/account`, `/account/details` (ilk girişte zorunlu), `/settings` (çıkış, rıza, veri sıfırlama, hesap silme), `/profile`, `/predictions` (geçmiş), `/predictions/new` (5 adımlı form),
   `/predictions/[id]` (sonuç), `/privacy`, `/consent` (metinler taslak). Seçenek anahtarları ve etiketler `lib/traits.ts`'de. Komutlar: `npm run dev|build|lint|typecheck`.
   `FE/AGENTS.md`'ye uy: Next.js sürümü yeni, kod yazmadan önce `node_modules/next/dist/docs/` içindeki rehberi oku.
 
 ## Mimari kararlar
+- Ana sayfa üç test sunar (kan grubu tahmini kaldırıldı): **Günlük Yaşantı** (günde bir kayıt, Türkiye saatine göre; aynı gün
+  yeniden çözülünce güncellenir), **Genetik Bağlam**, **Sağlık Kapsam**. Sorular tek yerde: `BE/src/tests/definitions.js`;
+  FE formu `GET /api/tests/definitions`'dan çizer (`components/test-form.tsx`). Yeni soru eklemek yalnızca bu dosyayı (ve
+  `insights.js`'teki yorumu) değiştirmeyi gerektirir. Cevaplar `TestResponse`'ta şifreli; yorumlar saklanmaz, okunurken üretilir.
+- **Genetik Bağlam Testi etnik köken çıkarmaz** (bilinçli karar): özellikler (kulak kiri, alkolde kızarma, laktoz...) tek tek
+  bilimsel bağlamıyla ve kanıt düzeyiyle (güçlü/orta/zayıf/köken göstergesi değil) açıklanır; olasılık/yüzde üretilmez.
+  Gerçek veri ve model olmadan köken tahmini uydurma sayı olur; ırk/etnik köken KVKK'da özel nitelikli veri. Faz 4'te yeniden ele alınır.
+- Profil doluluğu (`BE/src/dashboard.js`): kişisel bilgiler 15 + genetik 30 + sağlık 30 + günlük 25 (son 7 günün kaçında çözüldü).
+- Eski tahmin altyapısı (`BE/src/prediction/`, `/api/predictions*`, Mendel kan grubu) arayüzsüz olarak duruyor; Faz 4 için
+  `predict()` arayüzü olarak korunuyor. FE'de tahmin sayfaları kaldırıldı.
 - Sayfalar iki route grubunda: `app/(public)` (kapak, giriş, kayıt: tam ekran, üst çubuksuz) ve `app/(app)` (üst çubuk + içerik
   sütunu; diğer tüm sayfalar ve yasal metinler). Yeni giriş sonrası sayfa `(app)` altına eklenir.
 - Kapak/giriş/kayıt tasarımı mobil öncelikli: koyu zemin, limon vurgu, lavanta form bandı, hap düğmeler (`components/auth-ui.tsx`,
@@ -60,7 +70,7 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
 1. Temel düzeltmeler + Prisma + şema + migration ✅
 2. Kimlik doğrulama (kayıt/giriş, korumalı sayfalar) ✅
 3. Kullanıcı arayüzü / normal sistem: profil, adım adım form, sonuç ve geçmiş sayfaları ✅
-4. Tahmin / ML servisi  ← **sıradaki adım**
+4. Tahmin / ML servisi  ← **sıradaki adım** (test verileri + gerçek model; köken tahmini ayrıca değerlendirilmeli)
 5. Fotoğraf modülü (en sona bırakıldı)
 
 ## Fotoğraf modülü kısıtları (önemli)

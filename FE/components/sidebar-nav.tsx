@@ -87,7 +87,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
           <ul className="space-y-1">
             {items.map(({ href, label }) => {
               const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-              // /predictions/new ve /predictions aynı anda "aktif" görünmesin.
+              // Alt yol başka bir menü öğesine aitse üst öğe aktif görünmesin.
               const shadowed = items.some(
                 (other) => other.href !== href && other.href.startsWith(`${href}/`) && pathname.startsWith(other.href),
               );

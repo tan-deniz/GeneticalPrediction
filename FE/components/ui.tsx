@@ -47,6 +47,21 @@ export function Field({
   );
 }
 
+export function ProgressBar({ value, label, className = "" }: { value: number; label: string; className?: string }) {
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      className={`h-2 overflow-hidden rounded-full bg-white/10 ${className}`}
+    >
+      <div className="h-full rounded-full bg-lime" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
 export function ErrorMessage({ message }: { message: string | null }) {
   return (
     <p role="alert" className="text-sm text-red-300 empty:hidden">

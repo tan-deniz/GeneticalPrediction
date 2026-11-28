@@ -6,7 +6,7 @@ import { getUser } from "@/lib/session";
 
 // Kapak sayfası: giriş yapmamış ziyaretçinin ilk gördüğü ekran. Giriş yapmışlar doğrudan hesabına gider.
 export default async function CoverPage() {
-  if (await getUser()) redirect("/account");
+  if (await getUser()) redirect("/dashboard");
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-ink">

@@ -4,16 +4,18 @@ import { Wordmark } from "./brand";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 const NAV_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Ana sayfa" },
+  { href: "/tests/daily", label: "Günlük Yaşantı Testi" },
+  { href: "/tests/genetic", label: "Genetik Bağlam Testi" },
+  { href: "/tests/health", label: "Sağlık Kapsam Testi" },
   { href: "/account", label: "Hesabım" },
-  { href: "/predictions/new", label: "Yeni tahmin" },
-  { href: "/predictions", label: "Geçmiş tahminler" },
 ];
 
 const slot = "flex w-24 items-center";
 
 function Brand() {
   return (
-    <Link href="/" aria-label="GeneticalPrediction ana sayfa">
+    <Link href="/dashboard" aria-label="GeneticalPrediction ana sayfa">
       <Wordmark className="text-lg" />
     </Link>
   );

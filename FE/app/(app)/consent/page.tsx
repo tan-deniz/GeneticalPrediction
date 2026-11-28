@@ -12,10 +12,14 @@ export default function ConsentPage() {
           Taslaktır ({EXPLICIT_CONSENT_VERSION}); yayından önce bir hukukçu tarafından tamamlanmalıdır.
         </p>
         <p>
-          Girdiğim genetik özellik, sağlık, aile geçmişi ve köken bilgilerinin yalnızca tahmin üretmek ve
-          sonuçları bana göstermek amacıyla işlenmesine rıza veriyorum.
+          Profilimde beyan ettiğim özellik ve köken bilgilerinin, test cevaplarımın (günlük yaşantı, kalıtsal
+          özellikler, sağlık geçmişi, ilaç ve antibiyotik kullanımı dahil) yalnızca bana yorum ve özet sunmak
+          amacıyla işlenmesine rıza veriyorum.
         </p>
-        <p>Rıza üyelik için zorunlu değildir ve hesap sayfasından her zaman geri çekilebilir.</p>
+        <p>
+          Rıza üyelik için zorunlu değildir ve ayarlar sayfasından her zaman geri çekilebilir. Rıza geri çekilirse
+          profiliniz ve tüm test cevaplarınız silinir.
+        </p>
       </div>
     </Card>
   );

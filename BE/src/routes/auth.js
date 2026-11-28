@@ -135,6 +135,7 @@ function createAuthRouter() {
           // Rıza geri çekilince işlenen özel nitelikli veriler de silinir.
           await tx.prediction.deleteMany({ where: { userId } });
           await tx.profile.deleteMany({ where: { userId } });
+          await tx.testResponse.deleteMany({ where: { userId } });
         }
       });
     }

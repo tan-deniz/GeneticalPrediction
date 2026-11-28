@@ -14,12 +14,14 @@ export default function PrivacyPage() {
         <p>Hesap için e-posta adresiniz ve şifrenizin özeti (hash) saklanır.</p>
         <p>
           Hesabınızı tamamlarken ad soyad, doğum tarihi, biyolojik cinsiyet, ülke/il ve telefon numaranız
-          alınır ve şifrelenmiş olarak saklanır. Doğum tarihi ve biyolojik cinsiyet tahminlerde de
+          alınır ve şifrelenmiş olarak saklanır. Doğum tarihi ve biyolojik cinsiyet yorumlarda da
           kullanılabilir. T.C. kimlik numarası istenmez.
         </p>
         <p>
-          Açık rıza verirseniz, tahmin için girdiğiniz özellik, aile geçmişi ve beyan ettiğiniz köken
-          bilgileri ile sonuçlar şifrelenmiş olarak saklanır.
+          Açık rıza verirseniz; profilinizde beyan ettiğiniz özellik ve köken bilgileri ile Günlük Yaşantı,
+          Genetik Bağlam ve Sağlık Kapsam testlerindeki cevaplarınız (kronik hastalıklar, alerjiler, ameliyatlar,
+          ilaçlar ve antibiyotik kullanımı dahil) şifrelenmiş olarak saklanır. Genetik Bağlam Testi etnik köken
+          belirlemez ve köken çıkarımı yapmaz.
         </p>
         <p>Hesabınızı istediğiniz an silebilirsiniz; verileriniz hesabınızla birlikte silinir.</p>
         <p>[Veri sorumlusu, hukuki sebep, aktarım ve KVKK md. 11 hakları eklenecek.]</p>

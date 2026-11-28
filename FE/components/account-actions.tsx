@@ -44,12 +44,12 @@ export function ConsentToggle({ granted }: { granted: boolean }) {
   const { error, pending, run } = useAction();
   return (
     <div className="space-y-3">
-      <p>{granted ? "Açık rıza verdiniz." : "Açık rıza vermediniz; profil ve tahmin özellikleri kapalı."}</p>
+      <p>{granted ? "Açık rıza verdiniz." : "Açık rıza vermediniz; testler ve profil kapalı."}</p>
       <button
         disabled={pending}
         onClick={() => {
           const message =
-            "Açık rızanızı geri çekerseniz profiliniz ve tüm tahminleriniz kalıcı olarak silinir. Emin misiniz?";
+            "Açık rızanızı geri çekerseniz profiliniz ve tüm test cevaplarınız kalıcı olarak silinir. Emin misiniz?";
           if (granted && !window.confirm(message)) return;
           run("PUT", "/auth/consent", { granted: !granted });
         }}
@@ -67,12 +67,12 @@ export function ResetDataButton() {
   return (
     <div className="space-y-3">
       <p className="text-white/75">
-        Profiliniz ve tüm tahminleriniz silinir. Hesabınız ve kişisel bilgileriniz korunur.
+        Profiliniz ve tüm test cevaplarınız silinir. Hesabınız ve kişisel bilgileriniz korunur.
       </p>
       <button
         disabled={pending}
         onClick={() => {
-          if (window.confirm("Profiliniz ve tüm tahminleriniz kalıcı olarak silinecek. Emin misiniz?")) {
+          if (window.confirm("Profiliniz ve tüm test cevaplarınız kalıcı olarak silinecek. Emin misiniz?")) {
             run("DELETE", "/data");
           }
         }}

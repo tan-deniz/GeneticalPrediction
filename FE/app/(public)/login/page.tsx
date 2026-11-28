@@ -7,7 +7,7 @@ import { getUser } from "@/lib/session";
 export const metadata: Metadata = { title: "Giriş yap | GeneticalPrediction" };
 
 export default async function LoginPage() {
-  if (await getUser()) redirect("/account");
+  if (await getUser()) redirect("/dashboard");
   return (
     <AuthScreen title="Giriş yap">
       <AuthForm mode="login" />

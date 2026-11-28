@@ -18,22 +18,29 @@ enum PredictionStatus {
   FAILED
 }
 
+enum TestType {
+  DAILY // günlük yaşantı testi (günde bir kayıt)
+  GENETIC_CONTEXT // genetik bağlam testi (tek kayıt)
+  HEALTH_HISTORY // sağlık kapsam testi (tek kayıt)
+}
+
 enum ResultCategory {
   TRAIT // özellik: göz rengi, kan grubu...
   PREDISPOSITION // yatkınlık
 }
 
 model User {
-  id           String       @id @default(uuid(7)) @db.Uuid
+  id            String          @id @default(uuid(7)) @db.Uuid
   // Uygulama katmanında küçük harfe çevrilip kaydedilir.
-  email        String       @unique
-  passwordHash String
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
-  consents     Consent[]
-  details      AccountDetails?
-  profile      Profile?
-  predictions  Prediction[]
+  email         String          @unique
+  passwordHash  String
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+  consents      Consent[]
+  details       AccountDetails?
+  profile       Profile?
+  testResponses TestResponse[]
+  predictions   Prediction[]
 }
 
 // Kullanıcının hangi metnin hangi sürümünü ne zaman onayladığı / geri çektiği.
@@ -63,6 +70,21 @@ model Profile {
   dataEncrypted Bytes
   updatedAt     DateTime @updatedAt @db.Timestamptz(3)
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Test cevapları (JSON, şifreli). Yorumlar saklanmaz, okunurken cevaplardan üretilir.
+model TestResponse {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @db.Uuid
+  type          TestType
+  // Günlük testte gün (YYYY-MM-DD, Türkiye saati); diğer testlerde "-".
+  day           String
+  dataEncrypted Bytes
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, day])
 }
 
 model Prediction {

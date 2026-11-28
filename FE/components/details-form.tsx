@@ -30,7 +30,7 @@ export function DetailsForm({ initial, onboarding }: { initial: AccountDetails |
       setPending(false);
       return;
     }
-    router.replace("/account");
+    router.replace("/dashboard");
     router.refresh();
   }
 

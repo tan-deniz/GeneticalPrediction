@@ -8,6 +8,7 @@ const { validate } = require("../validate");
 const { requireOnboarded } = require("../account");
 const { profileSchema, predictionInputSchema } = require("../prediction/schema");
 const { predict } = require("../prediction");
+const { registerTestRoutes } = require("./tests");
 
 const idSchema = z.uuid();
 const HISTORY_LIMIT = 100;
@@ -112,9 +113,12 @@ function createDataRouter() {
     await prisma.$transaction([
       prisma.prediction.deleteMany({ where: { userId } }),
       prisma.profile.deleteMany({ where: { userId } }),
+      prisma.testResponse.deleteMany({ where: { userId } }),
     ]);
     res.status(204).end();
   });
+
+  registerTestRoutes(router);
 
   return router;
 }

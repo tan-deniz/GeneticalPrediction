@@ -7,7 +7,7 @@ import { getUser } from "@/lib/session";
 export const metadata: Metadata = { title: "Hesap oluştur | GeneticalPrediction" };
 
 export default async function RegisterPage() {
-  if (await getUser()) redirect("/account");
+  if (await getUser()) redirect("/dashboard");
   return (
     <AuthScreen title="Hesap oluştur">
       <AuthForm mode="register" />

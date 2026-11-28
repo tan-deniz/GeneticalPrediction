@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, buttonClass, linkClass, secondaryButtonClass } from "@/components/ui";
+import { Card, linkClass } from "@/components/ui";
 import { SEXES, formatBirthDate, formatPhone, type AccountDetails } from "@/lib/account";
 import { apiGetData, requireUser } from "@/lib/session";
 
@@ -11,19 +11,14 @@ export default async function AccountPage() {
   const details = (await apiGetData<{ details: AccountDetails | null }>("/auth/details"))?.details;
   return (
     <>
-      <Card title={details ? `Merhaba, ${details.fullName}` : "Hesabım"}>
-        <p className="mb-4 break-all text-white/75">{user.email}</p>
-        {user.explicitConsent ? (
-          <nav className="flex flex-wrap gap-3">
-            <Link href="/predictions/new" className={buttonClass}>Yeni tahmin</Link>
-            <Link href="/predictions" className={secondaryButtonClass}>Geçmiş tahminler</Link>
-          </nav>
-        ) : (
-          <p className="text-sm text-white/75">
-            Tahmin yapabilmek için{" "}
-            <Link href="/settings" className={linkClass}>ayarlardan</Link> açık rıza vermeniz gerekir.
-          </p>
-        )}
+      <h1 className="text-2xl font-bold">Hesabım</h1>
+      <Card title={details?.fullName ?? "Hesap"}>
+        <p className="break-all text-white/75">{user.email}</p>
+        <p className="mt-4 text-sm">
+          <Link href="/dashboard" className={linkClass}>← Ana sayfa</Link>
+          {" · "}
+          <Link href="/settings" className={linkClass}>Ayarlar</Link>
+        </p>
       </Card>
       {details && (
         <Card title="Kişisel bilgiler">
