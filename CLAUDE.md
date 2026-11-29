@@ -26,11 +26,12 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
   yeniden çözülünce güncellenir), **Genetik Bağlam**, **Sağlık Kapsam**. Sorular tek yerde: `BE/src/tests/definitions.js`;
   FE formu `GET /api/tests/definitions`'dan çizer (`components/test-form.tsx`). Yeni soru eklemek yalnızca bu dosyayı (ve
   `insights.js`'teki yorumu) değiştirmeyi gerektirir. Cevaplar `TestResponse`'ta şifreli; yorumlar saklanmaz, okunurken üretilir.
-- **Genetik Bağlam Testi etnik köken çıkarmaz** (bilinçli karar): özellikler (kulak kiri, alkolde kızarma, laktoz...) tek tek
-  bilimsel bağlamıyla ve kanıt düzeyiyle (güçlü/orta/zayıf/köken göstergesi değil) açıklanır; olasılık/yüzde üretilmez.
-  Gerçek veri ve model olmadan köken tahmini uydurma sayı olur; ırk/etnik köken KVKK'da özel nitelikli veri. Faz 4'te yeniden ele alınır.
-- Yan menü sırası: Anasayfa, Testler, Sonuçlar, Tavsiyeler, Kaynakça, Hesabım (her biri ayrı sayfa). Bulgular özeti ve tavsiyeler
-  `GET /api/results` ile gelir (`BE/src/tests/findings.js`, okunurken üretilir). Kaynakça statik: `FE/app/(app)/sources`; atıflar yayın öncesi doğrulanmalı.
+- **Genetik Bağlam → bölge düzeyinde "özellik uyumu" haritası** (kullanıcı isteğiyle; önceki "köken çıkarmaz" kararı değişti):
+  `BE/src/tests/origin.js` 6 özelliğin (kulak kiri, ter kokusu, alkolde kızarma, laktoz, çil, güneş tepkisi) bölge sıklık farklarını
+  küçük puanlara çevirir; çıktı yalnızca Yüksek/Kısmen/Zayıf düzeyidir, **yüzde/olasılık ve ülke düzeyi yoktur** (en az 3 ipucu gerekir).
+  Saklanmaz, `GET /api/results` içinde `origin` olarak üretilir; FE: `components/origin-map.tsx` (d3-geo + world-atlas, sunucuda SVG),
+  `lib/regions.ts` ülke→bölge eşlemesi. Puanlar ölçülmüş olasılık değil kaba sıralamadır; yayın öncesi bilimsel doğrulama ve hukuki
+  görüş gerekir (etnik köken KVKK'da özel nitelikli olabilir; rıza/gizlilik metni taslak-3/4'e güncellendi). Fotoğraftan köken çıkarımı yine yasak.
 - Profil doluluğu (`BE/src/dashboard.js`): kişisel bilgiler 15 + genetik 30 + sağlık 30 + günlük 25 (son 7 günün kaçında çözüldü).
 - Eski tahmin altyapısı (`BE/src/prediction/`, `/api/predictions*`, Mendel kan grubu) arayüzsüz olarak duruyor; Faz 4 için
   `predict()` arayüzü olarak korunuyor. FE'de tahmin sayfaları kaldırıldı.

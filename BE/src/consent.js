@@ -2,8 +2,8 @@ const prisma = require("./db");
 
 // FE'deki metinler değiştiğinde bu sürümler de artırılmalı (FE/lib/legal.ts ile aynı).
 const CONSENT_VERSIONS = {
-  PRIVACY_NOTICE: "taslak-3",
-  EXPLICIT_CONSENT: "taslak-2",
+  PRIVACY_NOTICE: "taslak-4",
+  EXPLICIT_CONSENT: "taslak-3",
 };
 
 function activeExplicitConsentWhere(userId) {

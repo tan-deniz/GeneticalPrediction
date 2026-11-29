@@ -20,8 +20,10 @@ export default function PrivacyPage() {
         <p>
           Açık rıza verirseniz; profilinizde beyan ettiğiniz özellik ve köken bilgileri ile Günlük Yaşantı,
           Genetik Bağlam ve Sağlık Kapsam testlerindeki cevaplarınız (kronik hastalıklar, alerjiler, ameliyatlar,
-          ilaçlar ve antibiyotik kullanımı dahil) şifrelenmiş olarak saklanır. Genetik Bağlam Testi etnik köken
-          belirlemez ve köken çıkarımı yapmaz.
+          ilaçlar ve antibiyotik kullanımı dahil) şifrelenmiş olarak saklanır. Genetik Bağlam Testi cevaplarınızdan,
+          bölge düzeyinde kaba bir “özellik uyumu” haritası üretilir; bu bir köken tespiti veya olasılığı değildir.
+          Sonuç saklanmaz, her görüntülemede cevaplarınızdan yeniden hesaplanır. Etnik köken özel nitelikli veri
+          sayılabileceğinden bu işleme yalnızca açık rızanızla yapılır.
         </p>
         <p>Hesabınızı istediğiniz an silebilirsiniz; verileriniz hesabınızla birlikte silinir.</p>
         <p>[Veri sorumlusu, hukuki sebep, aktarım ve KVKK md. 11 hakları eklenecek.]</p>

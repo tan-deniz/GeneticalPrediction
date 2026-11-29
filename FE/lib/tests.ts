@@ -91,7 +91,20 @@ export type DashboardResponse = {
   };
 };
 
+export type OriginLevel = "high" | "medium" | "low" | "unknown";
+
+export type Origin = {
+  enough: boolean;
+  signalCount: number;
+  needed: number;
+  regions: { id: string; label: string; level: OriginLevel }[];
+  traits: { id: string; title: string; answer: string; text: string }[];
+  neutral: string[];
+  note: string;
+};
+
 export type ResultsResponse = {
+  origin: Origin | null;
   findings: { test: TestKey; title: string; text: string }[];
   recommendations: { test: TestKey; tone: "tip" | "good"; text: string }[];
   missing: TestKey[];

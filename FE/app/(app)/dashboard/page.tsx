@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConsentRequired } from "@/components/consent-required";
-import { FindingsList } from "@/components/findings";
+import { OriginSection } from "@/components/origin-section";
 import { TestCards } from "@/components/test-cards";
 import { Card, ProgressBar, linkClass } from "@/components/ui";
 import type { AccountDetails } from "@/lib/account";
@@ -71,10 +71,10 @@ function CompletionCard({ completion }: { completion: Completion }) {
 function ResultsCard({ results }: { results: ResultsResponse }) {
   return (
     <Card title="Sonuçlar">
-      <FindingsList results={results} />
-      {results.findings.length > 0 && (
+      <OriginSection origin={results.origin} compact />
+      {results.origin?.enough && (
         <Link href="/results" className={`${linkClass} mt-4 inline-block text-sm`}>
-          Tüm sonuçları gör
+          Özellikler ve diğer bulgular
         </Link>
       )}
     </Card>

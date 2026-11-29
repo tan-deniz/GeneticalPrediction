@@ -1,6 +1,7 @@
 // Üç testin sonuçlarından "bulgular özeti" ve "tavsiyeler" üretir. Saklanmaz, okunurken hesaplanır.
 // Hiçbiri tıbbi teşhis veya tedavi önerisi değildir.
 const { dailyInsights, geneticInsights, healthInsights } = require("./insights");
+const { originInsights } = require("./origin");
 
 const TITLES = {
   daily: "Günlük Yaşantı",
@@ -20,6 +21,7 @@ function buildResults({ dailyEntries, genetic, health }) {
   const findings = [];
   const recommendations = [];
   const missing = [];
+  let origin = null;
 
   // ------------------------------------------------------------------ Günlük
   if (dailyEntries.length) {
@@ -47,6 +49,7 @@ function buildResults({ dailyEntries, genetic, health }) {
   // ------------------------------------------------------------------ Genetik
   if (genetic && Object.keys(genetic).length) {
     const { items } = geneticInsights(genetic);
+    origin = originInsights(genetic);
     const meaningful = items.filter((i) => i.evidence === "strong" || i.evidence === "moderate").length;
     findings.push({
       test: "genetic",
@@ -83,7 +86,7 @@ function buildResults({ dailyEntries, genetic, health }) {
     missing.push("health");
   }
 
-  return { findings, recommendations, missing };
+  return { findings, recommendations, missing, origin };
 }
 
 module.exports = { buildResults, TITLES };
