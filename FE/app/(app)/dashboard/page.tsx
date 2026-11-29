@@ -31,16 +31,36 @@ function CompletionCard({ completion }: { completion: Completion }) {
         sağlam olur.
       </p>
 
-      <ul className="mt-6 space-y-4">
-        {completion.parts.map((part) => (
-          <li key={part.id}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium">{part.label}</span>
-              <span className="text-white/60">{part.detail}</span>
-            </div>
-            <ProgressBar value={part.percent} label={`${part.label} doluluğu`} />
-          </li>
-        ))}
+      {/* Salt okunur onay kutuları: bölüm tamamlandıysa işaretli; kısmi ilerleme sağda yazılı. */}
+      <ul className="mt-5 space-y-1">
+        {completion.parts.map((part) => {
+          const done = part.percent === 100;
+          return (
+            <li key={part.id} className="flex items-center gap-3 text-sm">
+              <span
+                aria-hidden
+                className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${
+                  done ? "border-lime bg-lime text-ink" : "border-white/35"
+                }`}
+              >
+                {done && (
+                  <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12l5 5 9-10" />
+                  </svg>
+                )}
+              </span>
+              <span className="sr-only">{done ? "Tamamlandı: " : "Tamamlanmadı: "}</span>
+              {done ? (
+                <span className="flex-1 py-1.5 text-white/60 line-through decoration-white/30">{part.label}</span>
+              ) : (
+                <Link href={part.href} className="flex min-h-9 flex-1 items-center hover:underline">
+                  {part.label}
+                </Link>
+              )}
+              {!done && <span className="text-white/60">{part.detail}</span>}
+            </li>
+          );
+        })}
       </ul>
 
       {completion.next && (

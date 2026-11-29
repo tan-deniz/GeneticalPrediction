@@ -19,7 +19,7 @@ function computeCompletion({ genetic, health, daysLast7 }) {
     { id: "details", label: "Kişisel bilgiler", ratio: 1, detail: "Tamamlandı", href: "/account/details" },
     { id: "genetic", label: "Genetik Bağlam Testi", ratio: ratio(genetic.answered, genetic.total), detail: `${genetic.answered}/${genetic.total} soru`, href: "/tests/genetic" },
     { id: "health", label: "Sağlık Kapsam Testi", ratio: ratio(health.answered, health.total), detail: `${health.answered}/${health.total} soru`, href: "/tests/health" },
-    { id: "daily", label: "Günlük Yaşantı Testi", ratio: ratio(daysLast7, DAILY_WINDOW), detail: `Son ${DAILY_WINDOW} günde ${Math.min(daysLast7, DAILY_WINDOW)} gün`, href: "/tests/daily" },
+    { id: "daily", label: "Günlük Yaşantı Testi", ratio: ratio(daysLast7, DAILY_WINDOW), detail: `${Math.min(daysLast7, DAILY_WINDOW)}/${DAILY_WINDOW} gün`, href: "/tests/daily" },
   ].map((part) => ({
     ...part,
     weight: WEIGHTS[part.id],
