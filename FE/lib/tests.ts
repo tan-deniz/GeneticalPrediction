@@ -91,6 +91,12 @@ export type DashboardResponse = {
   };
 };
 
+export type ResultsResponse = {
+  findings: { test: TestKey; title: string; text: string }[];
+  recommendations: { test: TestKey; tone: "tip" | "good"; text: string }[];
+  missing: TestKey[];
+};
+
 // "2026-11-29" → "29 Kasım 2026"
 export function formatDay(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("tr-TR", {

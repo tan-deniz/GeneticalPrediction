@@ -7,6 +7,7 @@ const { SCHEMAS, answeredCount } = require("../tests/schema");
 const { INSIGHTS } = require("../tests/insights");
 const { dayKey, addDays } = require("../tests/days");
 const { computeCompletion, DAILY_WINDOW } = require("../dashboard");
+const { buildResults } = require("../tests/findings");
 
 const HISTORY_DAYS = 14;
 const NO_DAY = "-";
@@ -89,6 +90,33 @@ function registerTestRoutes(router) {
       res.json(await load(userId));
     });
   }
+
+  // Bulgular özeti ve tavsiyeler (Ana sayfa, Sonuçlar ve Tavsiyeler sayfaları kullanır).
+  router.get("/results", async (req, res) => {
+    const userId = req.user.id;
+    const today = dayKey();
+    const rows = await prisma.testResponse.findMany({
+      where: {
+        userId,
+        OR: [
+          { type: { in: [TEST_TYPES.genetic, TEST_TYPES.health] } },
+          { type: TEST_TYPES.daily, day: { gte: addDays(today, -(DAILY_WINDOW - 1)) } },
+        ],
+      },
+      orderBy: { day: "desc" },
+      select: { type: true, day: true, dataEncrypted: true },
+    });
+    const answersOf = (type) => {
+      const row = rows.find((r) => r.type === type);
+      return row ? decryptJson(row.dataEncrypted) : null;
+    };
+    const dailyEntries = rows
+      .filter((r) => r.type === TEST_TYPES.daily)
+      .map((r) => ({ day: r.day, answers: decryptJson(r.dataEncrypted) }));
+    res.json(
+      buildResults({ dailyEntries, genetic: answersOf(TEST_TYPES.genetic), health: answersOf(TEST_TYPES.health) }),
+    );
+  });
 
   // ------------------------------------------------------------------- Ana sayfa özeti
   router.get("/dashboard", async (req, res) => {

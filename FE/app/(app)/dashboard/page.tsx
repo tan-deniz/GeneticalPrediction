@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConsentRequired } from "@/components/consent-required";
-import { Card, ProgressBar, buttonClass, linkClass, secondaryButtonClass } from "@/components/ui";
+import { FindingsList } from "@/components/findings";
+import { TestCards } from "@/components/test-cards";
+import { Card, ProgressBar, linkClass } from "@/components/ui";
 import type { AccountDetails } from "@/lib/account";
 import { apiGetData, requireUser } from "@/lib/session";
-import { TEST_INFO, type Completion, type DashboardResponse, type TestKey } from "@/lib/tests";
+import { type Completion, type DashboardResponse, type ResultsResponse } from "@/lib/tests";
 
 export const metadata: Metadata = { title: "Ana sayfa | GeneticalPrediction" };
 
@@ -32,28 +34,28 @@ function CompletionCard({ completion }: { completion: Completion }) {
       </p>
 
       {/* Salt okunur onay kutuları: bölüm tamamlandıysa işaretli; kısmi ilerleme sağda yazılı. */}
-      <ul className="mt-5 space-y-1">
+      <ul className="mt-4 space-y-0.5">
         {completion.parts.map((part) => {
           const done = part.percent === 100;
           return (
-            <li key={part.id} className="flex items-center gap-3 text-sm">
+            <li key={part.id} className="flex items-center gap-2.5 text-[13px]">
               <span
                 aria-hidden
-                className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${
+                className={`flex size-4 shrink-0 items-center justify-center rounded border-2 ${
                   done ? "border-lime bg-lime text-ink" : "border-white/35"
                 }`}
               >
                 {done && (
-                  <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12l5 5 9-10" />
                   </svg>
                 )}
               </span>
               <span className="sr-only">{done ? "Tamamlandı: " : "Tamamlanmadı: "}</span>
               {done ? (
-                <span className="flex-1 py-1.5 text-white/60 line-through decoration-white/30">{part.label}</span>
+                <span className="flex-1 py-1 text-white/60 line-through decoration-white/30">{part.label}</span>
               ) : (
-                <Link href={part.href} className="flex min-h-9 flex-1 items-center hover:underline">
+                <Link href={part.href} className="flex min-h-7 flex-1 items-center hover:underline">
                   {part.label}
                 </Link>
               )}
@@ -62,44 +64,21 @@ function CompletionCard({ completion }: { completion: Completion }) {
           );
         })}
       </ul>
+    </Card>
+  );
+}
 
-      {completion.next && (
-        <p className="mt-6 text-sm">
-          Sıradaki adım:{" "}
-          <Link href={completion.next.href} className={linkClass}>
-            {completion.next.label}
-          </Link>
-        </p>
+function ResultsCard({ results }: { results: ResultsResponse }) {
+  return (
+    <Card title="Sonuçlar">
+      <FindingsList results={results} />
+      {results.findings.length > 0 && (
+        <Link href="/results" className={`${linkClass} mt-4 inline-block text-sm`}>
+          Tüm sonuçları gör
+        </Link>
       )}
     </Card>
   );
-}
-
-function TestCard({
-  testKey,
-  status,
-  action,
-  primary,
-}: {
-  testKey: TestKey;
-  status: string;
-  action: string;
-  primary: boolean;
-}) {
-  const { title, short } = TEST_INFO[testKey];
-  return (
-    <Card title={title}>
-      <p className="text-white/80">{short}</p>
-      <p className="mt-3 text-sm text-white/60">{status}</p>
-      <Link href={`/tests/${testKey}`} className={`${primary ? buttonClass : secondaryButtonClass} mt-5`}>
-        {action}
-      </Link>
-    </Card>
-  );
-}
-
-function progressAction({ answered, total }: { answered: number; total: number }) {
-  return answered === 0 ? "Teste başla" : answered < total ? "Devam et" : "Cevapları gör";
 }
 
 export default async function DashboardPage() {
@@ -116,8 +95,11 @@ export default async function DashboardPage() {
     );
   }
 
-  const data = await apiGetData<DashboardResponse>("/dashboard");
-  if (!data) throw new Error("Dashboard unavailable");
+  const [data, results] = await Promise.all([
+    apiGetData<DashboardResponse>("/dashboard"),
+    apiGetData<ResultsResponse>("/results"),
+  ]);
+  if (!data || !results) throw new Error("Dashboard unavailable");
   const { completion, tests } = data;
 
   return (
@@ -125,25 +107,10 @@ export default async function DashboardPage() {
       <Greeting name={firstName} />
       <CompletionCard completion={completion} />
 
+      <ResultsCard results={results} />
+
       <h2 className="pt-2 text-xl font-bold">Testler</h2>
-      <TestCard
-        testKey="daily"
-        status={`${tests.daily.doneToday ? "Bugün tamamlandı ✓" : "Bugün henüz çözmediniz"} · Son 7 günde ${tests.daily.daysLast7} gün`}
-        action={tests.daily.doneToday ? "Bugünü güncelle" : "Bugünü çöz"}
-        primary={!tests.daily.doneToday}
-      />
-      <TestCard
-        testKey="genetic"
-        status={`${tests.genetic.answered}/${tests.genetic.total} soru yanıtlandı`}
-        action={progressAction(tests.genetic)}
-        primary={tests.genetic.answered < tests.genetic.total}
-      />
-      <TestCard
-        testKey="health"
-        status={`${tests.health.answered}/${tests.health.total} soru yanıtlandı`}
-        action={progressAction(tests.health)}
-        primary={tests.health.answered < tests.health.total}
-      />
+      <TestCards tests={tests} />
     </>
   );
 }

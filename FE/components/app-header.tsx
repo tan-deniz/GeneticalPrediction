@@ -4,10 +4,11 @@ import { Wordmark } from "./brand";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Ana sayfa" },
-  { href: "/tests/daily", label: "Günlük Yaşantı Testi" },
-  { href: "/tests/genetic", label: "Genetik Bağlam Testi" },
-  { href: "/tests/health", label: "Sağlık Kapsam Testi" },
+  { href: "/dashboard", label: "Anasayfa" },
+  { href: "/tests", label: "Testler" },
+  { href: "/results", label: "Sonuçlar" },
+  { href: "/recommendations", label: "Tavsiyeler" },
+  { href: "/sources", label: "Kaynakça" },
   { href: "/account", label: "Hesabım" },
 ];
 
