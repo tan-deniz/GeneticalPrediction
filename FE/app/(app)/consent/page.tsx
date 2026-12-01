@@ -14,8 +14,8 @@ export default function ConsentPage() {
         <p>
           Profilimde beyan ettiğim özellik ve köken bilgilerinin, test cevaplarımın (günlük yaşantı, kalıtsal
           özellikler, sağlık geçmişi, ilaç ve antibiyotik kullanımı dahil) yalnızca bana yorum ve özet sunmak
-          amacıyla işlenmesine, ayrıca Genetik Bağlam Testi cevaplarımdan bölge düzeyinde kaba bir özellik uyumu
-          haritası (köken tahmini değildir) hesaplanmasına rıza veriyorum.
+          amacıyla işlenmesine, ayrıca Genetik Bağlam Testi cevaplarımdan bölge grupları için geçici ve kaba bir özellik
+          uyumu yüzdesi ve haritası (köken tahmini değildir) hesaplanmasına rıza veriyorum.
         </p>
         <p>
           Rıza üyelik için zorunlu değildir ve ayarlar sayfasından her zaman geri çekilebilir. Rıza geri çekilirse

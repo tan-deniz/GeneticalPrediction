@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEVEL_FILL, LEVEL_LABEL, OriginMap } from "@/components/origin-map";
-import { linkClass } from "@/components/ui";
+import { ProgressBar, linkClass } from "@/components/ui";
 import type { Origin, OriginLevel } from "@/lib/tests";
 
 const SWATCH: OriginLevel[] = ["high", "medium", "low", "unknown"];
@@ -14,6 +14,27 @@ function Legend() {
             <rect width="10" height="10" rx="2" className={LEVEL_FILL[level]} />
           </svg>
           {LEVEL_LABEL[level]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const pct = (value: number | null) => (value === null ? "—" : `%${value}`);
+
+function Groups({ origin, limit }: { origin: Origin; limit?: number }) {
+  // Yüzdeye göre azalan; hesaplanamayan (Trace Ancestry) en sonda.
+  const sorted = [...origin.regions].sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
+  const rows = limit ? sorted.slice(0, limit) : sorted;
+  return (
+    <ul className="space-y-3">
+      {rows.map((region) => (
+        <li key={region.id}>
+          <div className="flex justify-between gap-3 text-sm">
+            <span>{region.label}</span>
+            <span className="font-semibold tabular-nums text-lime">{pct(region.percent)}</span>
+          </div>
+          <ProgressBar value={region.percent ?? 0} label={region.label} className="mt-1 h-1.5" />
         </li>
       ))}
     </ul>
@@ -36,32 +57,15 @@ function NotEnough({ origin }: { origin: Origin | null }) {
 export function OriginSection({ origin, compact = false }: { origin: Origin | null; compact?: boolean }) {
   if (!origin?.enough) return <NotEnough origin={origin} />;
 
-  const ranked = origin.regions.filter((region) => region.level === "high" || region.level === "medium");
   return (
     <div className="space-y-5">
       <OriginMap origin={origin} />
       <Legend />
+      <Groups origin={origin} limit={compact ? 3 : undefined} />
+      <p className="text-xs text-amber-300">Geçici gösterge: gerçek bir model veya genetik analiz değildir.</p>
 
-      {compact ? (
-        <p className="text-sm text-white/80">
-          {ranked.length
-            ? `Özelliklerinizle en çok uyumlu görünen bölge: ${ranked.map((region) => region.label).join(", ")}.`
-            : "Özellikleriniz hiçbir bölgeyle belirgin biçimde örtüşmüyor."}{" "}
-          Bu bir köken tahmini değildir.
-        </p>
-      ) : (
+      {compact ? null : (
         <>
-          <ul className="space-y-1 text-sm">
-            {origin.regions.map((region) => (
-              <li key={region.id} className="flex justify-between gap-3">
-                <span>{region.label}</span>
-                <span className={region.level === "high" ? "font-semibold text-lime" : "text-white/70"}>
-                  {LEVEL_LABEL[region.level]}
-                </span>
-              </li>
-            ))}
-          </ul>
-
           <div>
             <h3 className="mb-2 text-sm font-semibold text-lime">Bu sonucu oluşturan özellikleriniz</h3>
             <ul className="list-disc space-y-3 pl-5 text-sm text-white/85 marker:text-lavender">

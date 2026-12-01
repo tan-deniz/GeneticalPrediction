@@ -93,11 +93,12 @@ export type DashboardResponse = {
 
 export type OriginLevel = "high" | "medium" | "low" | "unknown";
 
+// Geçici, kaba "özellik uyumu" (gerçek model değil). percent: null → hesaplanamadı.
 export type Origin = {
   enough: boolean;
   signalCount: number;
   needed: number;
-  regions: { id: string; label: string; level: OriginLevel }[];
+  regions: { id: string; label: string; percent: number | null; level: OriginLevel }[];
   traits: { id: string; title: string; answer: string; text: string }[];
   neutral: string[];
   note: string;

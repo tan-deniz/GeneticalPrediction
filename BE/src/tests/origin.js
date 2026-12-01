@@ -1,31 +1,34 @@
-// Genetik Bağlam cevaplarından BÖLGE DÜZEYİNDE, KABA bir "özellik uyumu" çıkarır.
+// Genetik Bağlam cevaplarından GEÇİCİ, KABA bir "özellik uyumu" yüzdesi çıkarır (bölge grupları).
 //
-// Bu bir köken tahmini veya olasılık değildir; yüzde üretilmez. Her özelliğin nüfuslar arasındaki bilinen
-// sıklık farkı küçük bir puana çevrilir (+2: o bölgede belirgin daha sık, -2: belirgin daha seyrek, 0: ayırt
-// edici değil). Puanlar yayımlanmış sıklık örüntülerinin kabaca sıralamasıdır, ölçülmüş olasılık değildir.
-// Ülke düzeyine inilemez: bu özellikler bölgeler içinde de çok değişir ve karışık kökenli kişilerde yanıltır.
+// Bu bir köken tahmini veya ölçülmüş olasılık DEĞİLDİR: model ve gerçek veri yoktur. Her özelliğin nüfuslar arasındaki
+// bilinen sıklık farkı küçük bir puana çevrilir (+2: o grupta belirgin daha sık, -2: belirgin daha seyrek, 0: ayırt
+// edici değil), puanlar softmax ile yüzdeye normalize edilir. Az ipucu varsa pay "Unassigned"a gider.
+// Uzun vadede yerini gerçek bir model alacak (Faz 4); arayüz ve çıktı biçimi korunabilir.
 const { TESTS, optionLabel } = require("./definitions");
 
+// Sıra, SIGNALS dizileriyle aynı olmalı.
 const REGIONS = [
-  { id: "eur", label: "Kuzey, Batı ve Doğu Avrupa" },
-  { id: "med", label: "Akdeniz, Anadolu ve Orta Doğu" },
-  { id: "ssa", label: "Sahra Altı Afrika" },
-  { id: "sasia", label: "Güney ve Orta Asya" },
-  { id: "easia", label: "Doğu ve Güneydoğu Asya" },
+  { id: "eur", label: "European" },
+  { id: "wana", label: "Western Asian & North African" },
+  { id: "ssa", label: "Sub-Saharan African" },
+  { id: "csasia", label: "Central and South Asian" },
+  { id: "easia", label: "East Asian" },
+  { id: "amer", label: "Indigenous American" },
+  { id: "mela", label: "Melanesian" },
 ];
 
-// Puan sırası REGIONS ile aynı: [eur, med, ssa, sasia, easia]. Listede olmayan cevap = ayırt edici değil.
+// Puan sırası REGIONS ile aynı: [eur, wana, ssa, csasia, easia, amer, mela]. Listede olmayan cevap = ayırt edici değil.
 const SIGNALS = {
-  earwax: { dry: [-1, -1, -2, 0, 2], wet: [0, 0, 0, 0, -1] },
-  bodyOdor: { none: [-1, -1, -2, -1, 2], strong: [0, 0, 0, 0, -1] },
-  alcoholFlush: { yes: [-1, -1, -1, 1, 2] },
-  lactose: { tolerant: [2, 1, 0, 1, -2], intolerant: [-2, 0, 1, 0, 1] },
-  freckles: { many: [2, 0, -2, -1, -1] },
+  earwax: { dry: [-1, -1, -2, 0, 2, 1, -1], wet: [0, 0, 0, 0, -1, 0, 0] },
+  bodyOdor: { none: [-1, -1, -2, -1, 2, 0, -2], strong: [0, 0, 0, 0, -1, 0, 0] },
+  alcoholFlush: { yes: [-1, -1, -1, 1, 2, -1, -1] },
+  lactose: { tolerant: [2, 1, 0, 1, -2, -2, -2], intolerant: [-2, 0, 1, 0, 1, 1, 1] },
+  freckles: { many: [2, 0, -2, -1, -1, -2, -2] },
   sunReaction: {
-    burn: [2, 0, -2, -2, -1],
-    burnTan: [1, 1, -1, 0, 0],
-    tan: [-1, 1, 0, 1, 1],
-    never: [-2, -1, 2, 1, 0],
+    burn: [2, 0, -2, -2, -1, -2, -2],
+    burnTan: [1, 1, -1, 0, 0, -1, -1],
+    tan: [-1, 1, 0, 1, 1, 1, 0],
+    never: [-2, -1, 2, 1, 0, 1, 2],
   },
 };
 
@@ -48,16 +51,26 @@ function pointsText(weights) {
   return groups
     .map(([w, text]) => {
       const names = REGIONS.filter((_, i) => weights[i] === w).map((r) => r.label);
-      return names.length ? `${names.join(", ")} bölgelerinde ${text}` : null;
+      return names.length ? `${names.join(", ")} gruplarında ${text}` : null;
     })
     .filter(Boolean)
     .join("; ");
 }
 
-function level(score) {
-  if (score >= 3) return "high";
-  if (score >= 1) return "medium";
-  return "low";
+const TEMPERATURE = 0.35; // softmax keskinliği: büyüdükçe sonuç daha uçlaşır
+const level = (percent) => (percent >= 30 ? "high" : percent >= 12 ? "medium" : "low");
+
+// Yüzdeleri tam sayıya yuvarlar ve toplamı tam 100 yapar (en büyük kalan yöntemi).
+function roundTo100(values) {
+  const floors = values.map(Math.floor);
+  let left = 100 - floors.reduce((a, b) => a + b, 0);
+  values
+    .map((v, i) => [v - Math.floor(v), i])
+    .sort((a, b) => b[0] - a[0])
+    .forEach(([, i]) => {
+      if (left-- > 0) floors[i] += 1;
+    });
+  return floors;
 }
 
 function originInsights(answers) {
@@ -78,18 +91,35 @@ function originInsights(answers) {
   }
 
   const enough = traits.length >= MIN_SIGNALS;
+
+  let groups;
+  if (enough) {
+    const exps = totals.map((t) => Math.exp(TEMPERATURE * t));
+    const sum = exps.reduce((a, b) => a + b, 0);
+    // Az ipucu → belirsizlik payı "Unassigned"da toplanır.
+    const unassigned = Math.min(0.55, Math.max(0.15, 0.55 - 0.07 * traits.length));
+    const shares = [...exps.map((e) => (e / sum) * (1 - unassigned) * 100), unassigned * 100];
+    const percents = roundTo100(shares);
+    groups = [
+      ...REGIONS.map((region, i) => ({ ...region, percent: percents[i], level: level(percents[i]) })),
+      { id: "trace", label: "Trace Ancestry", percent: null, level: "unknown" },
+      { id: "unassigned", label: "Unassigned", percent: percents[REGIONS.length], level: "unknown" },
+    ];
+  } else {
+    groups = [...REGIONS, { id: "trace", label: "Trace Ancestry" }, { id: "unassigned", label: "Unassigned" }].map(
+      (region) => ({ ...region, percent: null, level: "unknown" }),
+    );
+  }
+
   return {
     enough,
     signalCount: traits.length,
     needed: MIN_SIGNALS,
-    regions: REGIONS.map((region, i) => ({
-      ...region,
-      level: enough ? level(totals[i]) : "unknown",
-    })),
+    regions: groups,
     traits,
     neutral,
     note:
-      "Bu, kaba ve bölge düzeyinde bir özellik uyumudur; yüzde veya olasılık değildir ve kökeninizi belirlemez. Özellikler her bölgede görülür, karışık kökenli kişilerde yanıltıcı olur. Kesin bilgi için yalnızca bir genetik analiz laboratuvarı anlamlı sonuç verebilir.",
+      "Bu yüzdeler geçici bir göstergedir: gerçek bir model veya genetik analiz değil, yalnızca birkaç kalıtsal özelliğin nüfuslar arasındaki kaba sıklık farklarına dayanır. Kökeninizi belirlemez; özellikler her bölgede görülür ve karışık kökenli kişilerde yanıltıcı olur. Trace Ancestry bu yöntemle hesaplanamaz. Kesin bilgi için yalnızca bir genetik analiz laboratuvarı anlamlı sonuç verebilir.",
   };
 }
 

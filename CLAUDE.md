@@ -28,7 +28,7 @@ Tahminler ileride bir ML modeliyle yapılacak. Kullanıcı hesapları ve kayıtl
   `insights.js`'teki yorumu) değiştirmeyi gerektirir. Cevaplar `TestResponse`'ta şifreli; yorumlar saklanmaz, okunurken üretilir.
 - **Genetik Bağlam → bölge düzeyinde "özellik uyumu" haritası** (kullanıcı isteğiyle; önceki "köken çıkarmaz" kararı değişti):
   `BE/src/tests/origin.js` 6 özelliğin (kulak kiri, ter kokusu, alkolde kızarma, laktoz, çil, güneş tepkisi) bölge sıklık farklarını
-  küçük puanlara çevirir; çıktı yalnızca Yüksek/Kısmen/Zayıf düzeyidir, **yüzde/olasılık ve ülke düzeyi yoktur** (en az 3 ipucu gerekir).
+  küçük puanlara çevirir; kullanıcı isteğiyle **geçici yüzdeler** de gösterilir (softmax; 9 grup: European, Western Asian & North African, Sub-Saharan African, Central and South Asian, East Asian, Indigenous American, Melanesian, Trace Ancestry (hesaplanamaz, "—"), Unassigned (az ipucunda büyür)); ülke düzeyi yoktur, en az 3 ipucu gerekir. Faz 4'te gerçek modelle değişecek.
   Saklanmaz, `GET /api/results` içinde `origin` olarak üretilir; FE: `components/origin-map.tsx` (d3-geo + world-atlas, sunucuda SVG),
   `lib/regions.ts` ülke→bölge eşlemesi. Puanlar ölçülmüş olasılık değil kaba sıralamadır; yayın öncesi bilimsel doğrulama ve hukuki
   görüş gerekir (etnik köken KVKK'da özel nitelikli olabilir; rıza/gizlilik metni taslak-3/4'e güncellendi). Fotoğraftan köken çıkarımı yine yasak.
