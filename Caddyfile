@@ -1,0 +1,6 @@
+# Yayın ortamı ters vekili (docker-compose.prod.yml). HTTPS sertifikasını Caddy kendisi alır ve yeniler.
+# SITE_ADDRESS: alan adı veya 34-14-41-163.sslip.io gibi bir adres (.env içinde).
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy frontend:3000
+}
